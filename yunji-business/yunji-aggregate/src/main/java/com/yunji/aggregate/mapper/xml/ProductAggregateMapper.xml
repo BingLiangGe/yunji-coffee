@@ -156,11 +156,12 @@
         from t_order_detail tod
         left join t_order ord ON tod.order_id = ord.order_id
         left join v3_belong b ON ord.belong_id = b.belong_id
-        WHERE b.belong_id = pa.belong_id),(select sum(tod.product_nums) as num
+        WHERE b.belong_id = pa.belong_id  and p.id = tod.product_id),
+        (select sum(tod.product_nums) as num
         from t_order_detail tod
         left join t_order ord ON tod.order_id = ord.order_id
         left join v3_belong b ON ord.belong_id = b.belong_id
-        WHERE b.parent_id = pa.belong_id)) as sale
+        WHERE b.parent_id = pa.belong_id  and p.id = tod.product_id)) as sale
         FROM
         product p
         LEFT JOIN product_agent pa ON p.id = pa.product_id
@@ -178,7 +179,7 @@
         <if test="agentId != null">AND pa.agent_id = #{agentId}</if>
         <if test="saleStatus != null and saleStatus == 1">
             AND exists (SELECT 1 FROM t_container con,t_container_cell cc
-                      where cc.container_id = con.container_id and cc.del_flag=0 AND con.del_flag=0 and cc.product_id=p.id and con.belong_id = b.belong_id)
+            where cc.container_id = con.container_id and cc.del_flag=0 AND con.del_flag=0 and cc.product_id=p.id and con.belong_id = b.belong_id)
         </if>
         <if test="agentName != null">AND au.agent_name LIKE concat('%',#{agentName},'%')</if>
         <if test="siteName != null">AND ts.site_name LIKE concat('%',#{siteName},'%')</if>
