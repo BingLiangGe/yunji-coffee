@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yunji.aggregate.mapper.IAnalysisComplexMapper">
+    <select id="salesStats" resultType="com.yunji.aggregate.model.vo.analysis.SaleTrendVO"
+            parameterType="com.yunji.aggregate.model.dto.stock.StatisticsDataParam">
+        SELECT DATE_FORMAT(o.pay_time,#{timeQueryType}) AS date, IFNULL(SUM(ord.payable_amount),0) AS orderAmount,
+        IFNULL(COUNT(o.order_id),0) AS orderNums FROM t_order o, t_order_detail ord WHERE o.order_status = 2 and o.order_id = ord.order_id
+        <if test="containerType != null">AND o.container_type = #{containerType}</if>
+        <if test="minTime != null">AND o.pay_time &gt;= #{minTime}</if>
+        <if test="maxTime != null">AND o.pay_time &lt;= #{maxTime}</if>
+        <if test="cooperateWay != null">
+            AND exists(select 1 from s_agent_user au where au.id = o.agent_id AND au.cooperate_way = #{cooperateWay})
+        </if>
+        <if test="productType != null">AND ord.product_type = #{productType}</if>
+        <if test="agentIds != null and agentIds.length > 0">AND o.agent_id IN
+            <foreach collection="agentIds" item="agentId" open="(" close=")" separator=",">
+                #{agentId}
+            </foreach>
+        </if>
+        <if test="siteIds != null and siteIds.length > 0">AND o.site_id IN
+            <foreach collection="siteIds" item="siteId" open="(" close=")" separator=",">
+                #{siteId}
+            </foreach>
+        </if>
+        <if test="siteTypeIds != null and siteTypeIds.length > 0">
+            AND exists(select 1 from t_site s where s.id = o.site_id and  s.site_type IN
+            <foreach collection="siteTypeIds" item="siteTypeId" open="(" close=")" separator=",">
+                #{siteTypeId}
+            </foreach>)
+        </if>
+        <if test="productIds != null and productIds.length > 0">AND ord.product_id IN
+            <foreach collection="productIds" item="productId" open="(" close=")" separator=",">
+                #{productId}
+            </foreach>
+        </if>
+        <if test="containerIds != null and containerIds.length > 0">AND o.container_id IN
+            <foreach collection="containerIds" item="containerId" open="(" close=")" separator=",">
+                #{containerId}
+            </foreach>
+        </if>
+        GROUP BY date
+    </select>
+
+    <select id="earnsStatsByDay" resultType="com.yunji.aggregate.model.vo.analysis.EarnTrendVO"
+            parameterType="com.yunji.aggregate.model.dto.stock.StatisticsDataParam">
+        SELECT DATE_FORMAT(os.create_time,#{timeQueryType}) AS date, IFNULL(SUM(d.payable_amount),0) AS orderAmount,
+        IFNULL(SUM(os.scale_amount),0) AS earnAmount  FROM t_order_scale os  LEFT JOIN  t_order_detail d ON  os.order_id = d.order_id
+        <if test="tradeType != null">AND os.trade_type = #{tradeType}</if>
+        <if test="productType != null">AND d.product_type = #{productType}</if>
+        <if test="minTime != null">AND os.create_time &gt;= #{minTime}</if>
+        <if test="maxTime != null">AND os.create_time &lt;= #{maxTime}</if>
+        <if test="productIds != null and productIds.length > 0">AND d.product_id IN
+            <foreach collection="productIds" item="productId" open="(" close=")" separator=",">
+                #{productId}
+            </foreach>
+        </if>
+        GROUP BY date
+    </select>
+
+    <select id="walletTurnoverList" resultType="com.yunji.aggregate.model.vo.base.WalletTurnoverVO">
+        SELECT
+        IF(t.trade_type = 13,b.belong_name,t.nick_name) AS nickName,
+        t.user_type AS userType,
+        t.user_id,
+        iF(t.user_type = 11,age.agent_tel,sit.site_tel) AS userName,
+        t.trade_mode AS tradeMode,
+        t.trade_status AS tradeStatus,
+        t.amount,
+        t.order_code AS orderCode,
+        t.create_time AS tradeTime,
+        t.pay_type AS payType,
+        t.pay_mode AS payMode,
+        t.pay_code AS payCode,
+        t.pay_time AS payTime,
+
+        age.cooperate_way AS agentMode
+        FROM
+        t_trade t
+        LEFT JOIN s_agent_user age ON age.id = t.user_id and t.user_type = 11
+        LEFT JOIN t_site sit ON sit.id = t.user_id and t.user_type = 13
+        LEFT JOIN t_payout p ON p.payout_code = t.order_code
+        LEFT JOIN v3_belong b ON b.belong_id = p.belong_id
+        WHERE
+        t.trade_status IN (4,5)
+        AND t.user_type IN (11,13)
+        AND t.trade_type NOT IN ('11','24')
+        <if test="userId != null">AND t.user_id = #{userId}</if>
+        <if test="nickName != null">AND (b.belong_name LIKE CONCAT('%',#{nickName})
+            OR t.nick_name LIKE CONCAT('%',#{nickName},'%'))
+        </if>
+        <if test="userType != null">AND t.user_type = #{userType}</if>
+        <if test="userName != null">AND (age.agent_tel LIKE CONCAT('%',#{userName},'%') or
+            sit.site_tel LIKE CONCAT('%',#{userName},'%') )
+        </if>
+        <if test="tradeMode != null and tradeMode.size >0">AND t.trade_mode IN
+            <foreach collection="tradeMode" item="mode" separator="," open="(" close=")">
+                #{mode}
+            </foreach>
+        </if>
+        <if test="tradeStatus != null and tradeStatus.size >0">AND t.trade_status IN
+            <foreach collection="tradeStatus" item="status" separator="," open="(" close=")">
+                #{status}
+            </foreach>
+        </if>
+
+        <if test="orderCode != null">AND t.order_code = #{orderCode}</if>
+        <if test="payMode != null and payMode.size >0">AND t.pay_mode IN
+            <foreach collection="payMode" item="mode" separator="," open="(" close=")">
+                #{mode}
+            </foreach>
+        </if>
+        <if test="startTradeTime != null">AND t.create_time &gt;= #{startTradeTime}</if>
+        <if test="closeTradeTime != null">AND t.create_time &lt;= #{closeTradeTime}</if>
+        <if test="payType != null">AND t.pay_type = #{payType}</if>
+        ORDER BY
+        <if test="amountOrder != null">
+            <if test="amountOrder == 0">t.amount ,</if>
+            <if test="amountOrder == 1">t.amount DESC ,</if>
+        </if>
+        t.create_time DESC
+    </select>
+
+    <select id="selectCountByTradeParam" resultType="java.lang.Integer" >
+        select count(*)
+        from t_trade tra
+        left join t_order ord on tra.order_code = ord.order_code
+        where tra.del_flag = 0
+        and tra.trade_status in (4,2)
+        and tra.trade_type = 11
+        <if test="param.agentId != null">and ord.agent_id = #{param.agentId}</if>
+        <if test="param.containerIds != null">and ord.container_id in
+            <foreach collection="param.containerIds" item="containerId" open="(" close=")" separator=",">
+                #{containerId}
+            </foreach>
+        </if>
+        <if test="param.staffId != null">and ord.staff_id = #{param.staffId}</if>
+        <if test="param.productIds != null">and ord.product_id in
+            <foreach collection="param.productIds" item="productId" open="(" close=")" separator=",">
+                #{productId}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="countPricingProduct" resultType="java.lang.Integer"
+            parameterType="com.yunji.aggregate.model.vo.product.PricingProductStatisticsVO">
+        SELECT
+        IFNULL(count(*),0)
+        FROM t_trade tra
+        LEFT JOIN t_order ord ON tra.order_code = ord.order_code
+        AND tra.trade_status in (4,2)
+        AND tra.trade_type = 11
+        <if test="param.productId != null">AND ord.product_id = #{param.productId}</if>
+        <if test="param.agentId != null">AND ord.agent_id = #{param.agentId}</if>
+        <if test="param.managerId != null">AND ord.site_id = #{param.managerId}</if>
+    </select>
+
+    <select id="fillCargoContainerList" resultType="com.yunji.aggregate.model.vo.container.FillCargoContainerVO">
+        SELECT
+            con.container_id,
+            container_name,
+            type_code,
+            nums,
+            location_id,
+            cc.a as ceilingQuantity,
+            cc.b as productQuantity,
+            cc.c as stockOutQuantity,
+            t.cell_status,
+            t.update_time
+        FROM
+            t_container con
+        LEFT JOIN   (select SUM(ceiling_quantity) as a ,SUM(product_quantity) as b,SUM(ceiling_quantity-product_quantity) as c ,container_id from t_container_cell where del_flag = 0 GROUP BY container_id) cc
+        ON cc.container_id = con.container_id
+        LEFT JOIN
+        ( SELECT
+        container_id,
+        CASE
+        WHEN SUM(`status`) &lt; COUNT(cell_id) THEN 0
+        WHEN SUM(lack_status) > 0 THEN 2
+        ELSE 1
+        END AS cell_status,
+        CASE
+        WHEN SUM(`status`) &lt; COUNT(cell_id) THEN MIN(status_update_time)
+        WHEN SUM(lack_status) > 0 THEN MIN(lack_time)
+        ELSE NULL
+        END AS update_time
+        FROM t_container_cell
+        WHERE del_flag = 0
+        GROUP BY container_id) t ON t.container_id = con.container_id
+        WHERE
+        con.del_flag = 0
+        <if test="belongId != null">               and  con.belong_id        = #{belongId}                               </if>
+        <if test="containerName != null">          and  con.container_name   like concat('%',#{containerName},'%')       </if>
+        <if test="locationId != null">             and  con.location_id      = #{locationId}                             </if>
+        <if test="cellStatus != null">
+            <if test="cellStatus == 0">            and  exists(select 1 from t_container_cell cc where cc.container_id = con.container_id and cc.status = 0) </if>
+            <if test="cellStatus == 2">            and not exists(select 1 from t_container_cell cc where cc.container_id = con.container_id and cc.status = 0)
+                                                   and exists(select 1 from t_container_cell cc where cc.container_id = con.container_id and cc.lack_status = 1)</if>
+            <if test="cellStatus ==1">             and exists(select 1 from t_container_cell where cc.container_id = con.container_id and product_quantity &lt; ceiling_quantity)</if>
+        </if>
+        <if test="productId != null">              and  exists(select 1 from t_container_cell cc where cc.container_id = con.container_id and cc.product_id = #{productId} and cc.del_flag = 0)</if>
+    </select>
+
+    <select id="fillCargoProductList" resultType="com.yunji.aggregate.model.vo.container.FillCargoProductVO">
+        SELECT
+            IFNULL(SUM(cc.nums),0) as nums,
+            cc.product_id,
+            pro.product_name,
+            pro.album_pics,
+            su.cell_status,
+            su.update_time
+        FROM
+            tm_site_location tms
+          LEFT JOIN
+            t_container con ON tms.location_id = con.location_id
+          LEFT JOIN
+            (select SUM(ceiling_quantity - product_quantity) as nums,product_id,container_id from t_container_cell where del_flag = 0 group by product_id ,container_id) cc
+            ON con.container_id = cc.container_id
+          LEFT JOIN  product pro  ON pro.id = cc.product_id
+          LEFT JOIN (	SELECT
+        cc.product_id,
+        CASE
+        WHEN SUM(cc.`status`) &lt; COUNT(cc.cell_id) THEN 0
+        WHEN SUM(cc.lack_status) > 0 THEN 2
+        ELSE 1
+        END AS cell_status,
+        CASE
+        WHEN SUM(cc.`status`) &lt; COUNT(cc.cell_id) THEN MAX(cc.status_update_time)
+        WHEN SUM(cc.lack_status) > 0 THEN MAX(cc.lack_time)
+        ELSE NULL
+        END AS update_time
+        FROM
+        t_container_cell cc
+        LEFT JOIN t_container con ON cc.container_id = con.container_id
+        LEFT JOIN tm_site_location tms ON tms.location_id = con.location_id
+        WHERE cc.del_flag = 0 AND con.del_flag = 0
+        GROUP BY cc.product_id) su ON su.product_id = cc.product_id
+        WHERE tms.del_flag = 0 AND cc.nums > 0
+            <if test="productName != null">            and  pro.product_name   like concat('%',#{productName},'%')             </if>
+            <if test="belongId != null">               and  tms.belong_id      = #{belongId}                                   </if>
+            <if test="locationId != null">             and  tms.location_id    = #{locationId}                                 </if>
+        GROUP BY cc.product_id
+
+    </select>
+
+    <select id="searchFillCargoList" resultType="com.yunji.aggregate.model.vo.container.FillCargoContainerVO">
+        SELECT
+        p.id AS productId,
+        p.product_name AS productName,
+        c.belong_id AS belongId,
+        c.container_id AS containerId,
+        c.container_name AS containerName,
+        count(cc.product_id) AS nums,
+        (select MIN(cc.status_update_time) from t_container_cell cc where cc.`status` = 0 and c.container_id =
+        cc.container_id) AS offlineTime
+        FROM
+        t_container c
+        LEFT JOIN v3_belong b ON c.belong_id = b.belong_id
+        LEFT JOIN t_container_cell cc ON c.container_id = cc.container_id
+        LEFT JOIN product p ON cc.product_id = p.id
+        WHERE
+        c.del_flag = 0 AND cc.`status` = 0 AND cc.del_flag = 0 AND p.del_flag = 0
+        <if test="belongId != null">AND b.belong_id = #{belongId}</if>
+        <if test="managerId != null">AND b.site_id = #{managerId}</if>
+        <if test="productId != null">AND p.id = #{productId}</if>
+        GROUP BY
+        p.id,
+        p.product_name,
+        c.container_id,
+        c.container_name,
+        offlineTime
+    </select>
+
+    <select id="getCellsById" resultType="com.yunji.aggregate.model.vo.container.CabinetCellVO">
+        SELECT tc.cell_id            AS cellId,
+               tc.container_id       AS containerId,
+               tc.ordinal,
+               tc.product_id         AS productId,
+               IFNULL(pa.price, pro.price) AS price,
+               IFNULL(pa.cost_price, pro.cost_price) AS costPrice,
+               IFNULL(pa.discount_price,pro.discount_price) AS discountPrice,
+               pro.product_name      AS productName,
+               pro.album_pics        AS albumPics,
+               tc.status             AS `status`,
+               tc.status_update_time AS statusUpdateTime
+        FROM t_container_cell tc
+                 LEFT JOIN t_container con ON tc.container_id = con.container_id
+                 LEFT JOIN product pro ON tc.product_id = pro.id
+                 LEFT JOIN product_agent pa ON tc.product_id = pa.product_id AND con.belong_id = pa.belong_id
+        WHERE con.del_flag = 0
+          AND tc.del_flag = 0
+          AND pro.del_flag = 0
+          AND pa.del_flag = 0 AND pa.`status` = 0
+          <if test="cabinetIds != null and cabinetIds.size > 0">
+                AND con.container_id in
+            <foreach collection="cabinetIds" item="cabinetId" open="(" close=")" separator=",">
+                #{cabinetId}
+            </foreach>
+          </if>
+    </select>
+
+    <select id="fillCargoLocation" resultType="com.yunji.aggregate.model.vo.analysis.FillCargoLocationVO">
+        SELECT
+          tms.location_id,
+          tms.location_name,
+          tms.address,
+          IFNULL(SUM(cel.productNums),0) as fillCargoProduct,
+          IFNULL(count(cel.container_id),0) as fillCargoContainer
+        FROM
+          tm_site_location tms
+        LEFT JOIN
+           t_container con ON tms.location_id = con.location_id AND con.del_flag = 0
+        LEFT JOIN
+        (SELECT SUM(ceiling_quantity - product_quantity) as productNums,container_id from t_container_cell WHERE del_flag = 0 and (ceiling_quantity - product_quantity) > 0 GROUP BY container_id) cel
+        ON con.container_id = cel.container_id
+        WHERE tms.del_flag = 0
+        <if test="belongId != null">        and  tms.belong_id       =  #{belongId}                                 </if>
+        <if test="locationId != null">      and  tms.location_id     =  #{locationId}                               </if>
+        <if test="locationName != null">    and  tms.location_name   like concat('%',#{locationName},'%')           </if>
+            <if test="needFillCargo != null">
+                <if test="needFillCargo == 0">  and not  </if>
+                <if test="needFillCargo == 1">  and      </if>
+                EXISTS(SELECT cc.container_id from t_container_cell cc WHERE (cc.ceiling_quantity - cc.product_quantity) > 0 AND cc.container_id = con.container_id and cc.del_flag = 0)
+            </if>
+        GROUP BY tms.location_id
+        ${orderFields}
+    </select>
+
+    <select id="getLockCabinetCell" resultType="com.yunji.aggregate.model.vo.container.CabinetCellVO">
+        SELECT
+            *
+        FROM
+            t_container_cell
+        WHERE del_flag = 0
+        AND  container_id in
+        <foreach collection="containerIds" item="containerId" separator="," open="(" close=")">
+            #{containerId}
+        </foreach>
+        and ceiling_quantity - product_quantity > 0
+    </select>
+
+    <select id="getContainerIds" resultType="java.lang.Long">
+        SELECT
+            container_id
+        FROM
+            t_container
+        WHERE
+            del_flag = 0
+        AND belong_id = #{belongId}
+    </select>
+</mapper>

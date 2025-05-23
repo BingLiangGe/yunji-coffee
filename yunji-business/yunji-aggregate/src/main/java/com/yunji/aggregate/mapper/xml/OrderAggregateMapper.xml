@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yunji.aggregate.mapper.IOrderAggregateMapper">
+    <select id="walletTurnoverList" resultType="com.yunji.aggregate.model.vo.base.WalletTurnoverVO">
+        SELECT
+        IF(t.trade_type = 13,b.belong_name,t.nick_name) AS nickName,
+        t.user_type AS userType,
+        t.user_id,
+        iF(t.user_type = 11,age.agent_tel,sit.site_tel) AS userName,
+        t.trade_mode AS tradeMode,
+        t.trade_status AS tradeStatus,
+        t.amount,
+        t.order_code AS orderCode,
+        t.create_time AS tradeTime,
+        t.pay_type AS payType,
+        t.pay_mode AS payMode,
+        t.pay_code AS payCode,
+        t.pay_time AS payTime,
+
+        age.cooperate_way AS agentMode
+        FROM
+        t_trade t
+        LEFT JOIN s_agent_user age ON age.id = t.user_id and t.user_type = 11
+        LEFT JOIN t_site sit ON sit.id = t.user_id and t.user_type = 13
+        LEFT JOIN t_payout p ON p.payout_code = t.order_code
+        LEFT JOIN v3_belong b ON b.belong_id = p.belong_id
+        WHERE
+        t.trade_status IN (4,5)
+        AND t.user_type IN (11,13)
+        AND t.trade_type NOT IN ('11','24')
+        <if test="userId != null">AND t.user_id = #{userId}</if>
+        <if test="nickName != null">AND (b.belong_name LIKE CONCAT('%',#{nickName})
+            OR t.nick_name LIKE CONCAT('%',#{nickName},'%'))
+        </if>
+        <if test="userType != null">AND t.user_type = #{userType}</if>
+        <if test="userName != null">AND (age.agent_tel LIKE CONCAT('%',#{userName},'%') or
+            sit.site_tel LIKE CONCAT('%',#{userName},'%') )
+        </if>
+        <if test="tradeMode != null and tradeMode.size >0">AND t.trade_mode IN
+            <foreach collection="tradeMode" item="mode" separator="," open="(" close=")">
+                #{mode}
+            </foreach>
+        </if>
+        <if test="tradeStatus != null and tradeStatus.size >0">AND t.trade_status IN
+            <foreach collection="tradeStatus" item="status" separator="," open="(" close=")">
+                #{status}
+            </foreach>
+        </if>
+
+        <if test="orderCode != null">AND t.order_code = #{orderCode}</if>
+        <if test="payMode != null and payMode.size >0">AND t.pay_mode IN
+            <foreach collection="payMode" item="mode" separator="," open="(" close=")">
+                #{mode}
+            </foreach>
+        </if>
+        <if test="startTradeTime != null">AND t.create_time &gt;= #{startTradeTime}</if>
+        <if test="closeTradeTime != null">AND t.create_time &lt;= #{closeTradeTime}</if>
+        <if test="payType != null">AND t.pay_type = #{payType}</if>
+        ORDER BY
+        <if test="amountOrder != null">
+            <if test="amountOrder == 0">t.amount ,</if>
+            <if test="amountOrder == 1">t.amount DESC ,</if>
+        </if>
+        t.create_time DESC
+    </select>
+
+    <select id="searchTradeField" resultType="java.lang.String">
+        SELECT
+        DISTINCT ${searchField}
+        FROM
+        t_trade t
+        LEFT JOIN t_order o ON t.order_id = o.order_id
+        LEFT JOIN v3_belong b ON o.belong_id = b.belong_id
+        LEFT JOIN product p ON t.product_id = p.id
+        LEFT JOIN t_container c ON t.container_id = c.container_id
+        WHERE t.del_flag = 0
+        <if test="memberName != null">AND t.nick_name LIKE concat('%',#{memberName},'%')</if>
+        <if test="containerName != null">AND c.container_name LIKE concat('%',#{containerName},'%')</if>
+        <if test="productName != null">AND p.product_name LIKE concat('%',#{productName},'%')</if>
+        <if test="belongId != null">AND b.belong_id = #{belongId}</if>
+        <if test="parentId != null">AND b.parent_id = #{parentId}</if>
+    </select>
+
+
+    <select id="tradeList" resultType="com.yunji.aggregate.model.vo.order.TradeVO">
+        SELECT
+        tt.*
+        FROM
+        (
+        SELECT
+        t.user_id AS userId,
+        t.user_type AS userType,
+        t.nick_name AS userName,
+        t.phone AS phone,
+        t.account_amount AS accountAmount,
+        t.amount AS amount,
+        t.trade_type AS tradeType,
+        t.trade_status AS tradeStatus,
+        t.trade_code AS tradeCode,
+        t.pay_time AS payTime,
+        t.create_time AS createTime,
+        t.order_code AS orderCode,
+        t.scale_type AS scaleType,
+        t.scale_amount AS scaleAmount,
+        o.agent_id AS agentId,
+        o.actual_amount AS actualAmount,
+        o.product_name AS productName,
+        o.product_type AS productType,
+        o.order_status AS orderStatus,
+        o.site_name AS siteName,
+        o.sale_price AS salePrice,
+        o.on_sale_price AS onSalePrice,
+        o.qr_code AS qrCode,
+        o.ordinal AS ordinal,
+        o.container_name AS containerName,
+        o.member_name AS memberName,
+        o.member_phone AS memberPhone,
+        b.belong_id AS belongId,
+        b.parent_id AS parentId,
+        p.audit_remark AS remarks,
+        p.channel AS payMode,
+        p.account AS account
+        FROM
+        t_trade t
+        LEFT JOIN t_order o ON o.order_code = t.order_code
+        LEFT JOIN v3_belong b ON o.belong_id = b.belong_id
+        LEFT JOIN t_payout p ON p.payout_code = t.order_code
+        LEFT JOIN t_refund ref ON ref.refund_code = t.order_code
+        ) tt
+        WHERE tt.tradeStatus in(2,4) AND tt.tradeType NOT IN (13)
+        <if test="userType==null and userTypes != null">
+            <foreach collection="userTypes" item="userType" open="AND tt.userType IN(" close=")" separator=",">
+                #{userType}
+            </foreach>
+        </if>
+        <if test="typesArray != null and typesArray.length > 0">
+            <foreach collection="typesArray" item="tradeType" open="AND tradeType IN (" close=")" separator=",">
+                #{tradeType}
+            </foreach>
+        </if>
+        <if test="typesArray == null and tradeType != null">AND tradeType = #{tradeType}</if>
+        <if test="belongId != null">AND tt.belongId = #{belongId}</if>
+        <if test="parentId != null">AND tt.agentId IN (SELECT agent_id FROM v3_belong WHERE parent_id = #{parentId})
+        </if>
+
+        <if test="userId != null">AND tt.userId = #{userId}</if>
+        <if test="userType != null">AND tt.userType = #{userType}</if>
+        <if test="memberPhone != null">AND tt.memberPhone = #{memberPhone}</if>
+        <if test="productType != null">AND tt.productType = #{productType}</if>
+
+        <if test="qrCode != null">AND tt.qrCode = #{qrCode}</if>
+
+        <if test="phone != null">AND tt.phone = #{phone}</if>
+        <if test="scaleType != null">AND tt.scaleType = #{scaleType}</if>
+        <if test="orderCode != null">AND tt.orderCode = #{orderCode}</if>
+        <if test="tradeCode != null">AND tt.tradeCode = #{tradeCode}</if>
+
+        <if test="createTime != null">AND date_format(tt.createTime,'%y-%m') = date_format(#{createTime},'%y-%m')</if>
+
+        <if test="userName != null">AND tt.userName LIKE concat('%',#{userName},'%')</if>
+        <if test="memberName != null">AND tt.memberName LIKE concat('%',#{memberName},'%')</if>
+        <if test="productName != null">AND tt.productName LIKE concat('%',#{productName},'%')</if>
+        <if test="siteName != null">AND tt.siteName LIKE concat('%',#{siteName},'%')</if>
+        <if test="containerName != null">AND tt.containerName LIKE concat('%',#{containerName},'%')</if>
+
+        <if test="minAmount != null">AND tt.amount &gt;= #{minAmount}</if>
+        <if test="maxAmount != null">AND tt.amount &lt;= #{maxAmount}</if>
+
+        <if test="startPayTime != null">AND date_format(tt.payTime,'%y-%m-%d') &gt;=
+            date_format(#{startPayTime},'%y-%m-%d')
+        </if>
+        <if test="closePayTime != null">AND date_format(tt.payTime,'%y-%m-%d') &lt;=
+            date_format(#{closePayTime},'%y-%m-%d')
+        </if>
+
+        <if test="minOnSalePrice != null">AND tt.onSalePrice &gt;= #{minOnSalePrice}</if>
+        <if test="maxOnSalePrice != null">AND tt.onSalePrice &lt;= #{maxOnSalePrice}</if>
+
+        <if test="minSalePrice != null">AND tt.salePrice &gt;= #{minSalePrice}</if>
+        <if test="maxSalePrice != null">AND tt.salePrice &lt;= #{maxSalePrice}</if>
+
+        <if test="startCreateTime != null">AND date_format(tt.createTime,'%y-%m-%d') &gt;=
+            date_format(#{startCreateTime},'%y-%m-%d')
+        </if>
+        <if test="closeCreateTime != null">AND date_format(tt.createTime,'%y-%m-%d') &lt;=
+            date_format(#{closeCreateTime},'%y-%m-%d')
+        </if>
+        ORDER BY tt.createTime DESC, tt.payTime, tt.userType
+    </select>
+</mapper>

@@ -1,0 +1,980 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yunji.aggregate.mapper.IBaseAggregateMapper">
+    <select id="belongList" resultType="com.yunji.aggregate.model.vo.base.BelongStatisticsVO">
+        SELECT
+        b.belong_id AS belongId,
+        IFNULL(IF(belong_type = 11,au.agent_name,sit.site_name),'平台') AS belongName,
+        usr.user_name AS phoneNumber,
+        b.belong_type AS belongTYpe,
+        b.parent_id AS parentId,
+        b.agent_mode AS agentMode,
+        b.agent_id AS agentId,
+        b.site_id AS siteId,
+        b.user_id AS userId,
+        b.earn_amount AS earnAmount,
+        b.cash_amount AS cashAmount,
+        b.remain_amount AS remainAmount,
+        b.frozen_amount AS frozenAmount,
+        b.refund_amount AS refundAmount,
+        b.custom_price AS customPrice,
+        b.scale_type AS scaleType,
+        b.scale_ratio AS scaleRatio,
+        b.deduct_ratio AS deductRatio,
+        b.del_flag AS delFlag,
+        b.remarks AS remarks,
+        b.creator AS creator,
+        b.create_name AS createName,
+        b.create_time AS createTime,
+        b.updater AS updater,
+        b.update_name AS updateName,
+        b.update_time AS updateTime,
+        IFNULL(IF(belong_type = 11 ,(select count(*) from t_container con where con.del_flag = 0 and con.agent_id =
+        b.agent_id),
+        (select count(*) from t_container con where del_flag = 0 and con.site_id = b.site_id)),0) AS containerNums,
+        au.cooperate_way AS agentMode
+        FROM
+        v3_belong b
+        LEFT JOIN
+        s_agent_user au ON b.agent_id = au.id
+        LEFT JOIN
+        t_site sit ON b.site_id = sit.id
+        LEFT JOIN
+        sys_user usr ON b.belong_id = usr.belong_id
+        WHERE
+        b.del_flag = 0
+        AND usr.main_account = 1 AND b.belong_id not in (1)
+        <if test="belongId != null">AND b.belong_id = #{belongId}</if>
+        <if test="belongName != null">AND b.belong_name LIKE CONCAT('%',#{belongName},'%')</if>
+        <if test="phoneNumber != null">AND usr.user_name LIKE CONCAT('%',#{phoneNumber},'%')</if>
+        <if test="belongType != null">AND b.belong_type = #{belongType}</if>
+        <if test="parentId != null">AND b.parent_id = #{parentId}</if>
+        <if test="agentMode != null">AND b.agent_mode = #{agentMode}</if>
+        <if test="agentId != null">AND b.agent_id = #{agentId}</if>
+        <if test="siteId != null">AND b.site_id = #{siteId}</if>
+        <if test="userId != null">AND b.user_id = #{userId}</if>
+        <if test="earnAmount != null">AND b.earn_amount = #{earnAmount}</if>
+        <if test="cashAmount != null">AND b.cash_amount = #{cashAmount}</if>
+        <if test="remainAmount != null">AND b.remain_amount = #{remainAmount}</if>
+        <if test="frozenAmount != null">AND b.frozen_amount = #{frozenAmount}</if>
+        <if test="refundAmount != null">AND b.refund_amount = #{refundAmount}</if>
+        <if test="customPrice != null">AND b.custom_price = #{customPrice}</if>
+        <if test="scaleType != null">AND b.scale_type = #{scaleType}</if>
+        <if test="scaleRatio != null">AND b.scale_ratio = #{scaleRatio}</if>
+        <if test="deductRatio != null">AND b.deduct_ratio = #{deductRatio}</if>
+        <if test="delFlag != null">AND b.del_flag = #{delFlag}</if>
+        <if test="remarks != null">AND b.remarks = #{remarks}</if>
+        <if test="creator != null">AND b.creator = #{creator}</if>
+        <if test="createName != null">AND b.create_name = #{createName}</if>
+        <if test="createTime != null">AND b.create_time = #{createTime}</if>
+        <if test="updater != null">AND b.updater = #{updater}</if>
+        <if test="updateName != null">AND b.update_name = #{updateName}</if>
+        <if test="updateTime != null">AND b.update_time = #{updateTime}</if>
+        ORDER BY
+        <if test="containerNumsOrder != null">
+            <if test="containerNumsOrder == 0">containerNums ,</if>
+            <if test="containerNumsOrder == 1">containerNums DESC ,</if>
+        </if>
+        <if test="scaleRatioOrder != null">
+            <if test="scaleRatioOrder == 0">scaleRatio ,</if>
+            <if test="scaleRatioOrder == 1">scaleRatio DESC ,</if>
+        </if>
+        <if test="remainAmountOrder != null">
+            <if test="remainAmountOrder == 0">remainAmount ,</if>
+            <if test="remainAmountOrder == 1">remainAmount DESC ,</if>
+        </if>
+        <if test="frozenAmountOrder">
+            <if test="frozenAmountOrder == 0">frozenAmount ,</if>
+            <if test="frozenAmountOrder == 1">frozenAmount DESC ,</if>
+        </if>
+        <if test="cashAmountOrder != null">
+            <if test="cashAmountOrder == 0">cashAmount ,</if>
+            <if test="cashAmountOrder == 1">cashAmount DESC ,</if>
+        </if>
+        <if test="earnAmountOrder != null">
+            <if test="earnAmountOrder == 0">earnAmount ,</if>
+            <if test="earnAmountOrder == 1">earnAmount DESC ,</if>
+        </if>
+        b.belong_id
+    </select>
+
+    <select id="agentEarnsList" resultType="com.yunji.aggregate.model.vo.base.AgentEarnsVO">
+        SELECT
+        sau.id AS agentId,
+        sau.agent_name AS agentName,
+        sau.agent_tel AS agentTel,
+        sau.cooperate_way AS cooperateWay,
+        sau.agent_scale AS agentScale,
+        b.agent_mode AS agentMode,
+        b.scale_ratio AS scaleRatio,
+        IFNULL(tgs.siteNums,0) AS siteNums,
+        IFNULL(sta.staffNums,0) AS staffNums,
+        IFNULL(con.containerNums,0) AS containerNums,
+        IFNULL(rd.earnAmount,0) AS earnAmount,
+        IFNULL(rd.orderAmount,0) AS orderAmount
+        FROM
+        s_agent_user sau
+        LEFT JOIN v3_belong b ON sau.belong_id = b.belong_id
+        LEFT JOIN ( SELECT count(*) AS siteNums, agent_id FROM v3_belong WHERE del_flag = 0 AND belong_type = '13' GROUP
+        BY agent_id ) tgs ON tgs.agent_id = b.agent_id
+        LEFT JOIN ( SELECT count(*) AS staffNums, agent_id FROM staff WHERE del_flag = 0 AND belong_id IS NOT NULL GROUP
+        BY agent_id) sta ON sta.agent_id = b.agent_id
+        LEFT JOIN ( SELECT count(*) AS containerNums, agent_id FROM t_container WHERE del_flag = 0 AND belong_id IS NOT
+        NULL GROUP BY agent_id) con ON con.agent_id = b.agent_id
+        LEFT JOIN ( SELECT count(*) AS productNums, agent_id FROM product_agent WHERE del_flag = 0 AND belong_id IS NOT
+        NULL GROUP BY agent_id) pro ON pro.agent_id = b.agent_id
+        LEFT JOIN (
+        SELECT
+        ord.parent_id AS parentId,
+        IFNULL(SUM(tra.trade_amount),0) AS earnAmount,
+        IFNULL(SUM(ord.actual_amount),0) AS orderAmount
+        FROM
+        t_trade tra
+        LEFT JOIN
+        (
+        SELECT
+        t.order_id,t.order_code,t.actual_amount AS actual_amount,b.belong_id AS belong_id,b.parent_id AS parent_id, t.order_status
+        FROM
+        `t_order` t
+        LEFT JOIN
+        v3_belong b ON b.belong_id = t.belong_id
+        ) ord ON tra.transaction_no = ord.order_code
+        WHERE  ord.order_status = 2  AND tra.trade_type = 23
+        <if test="minTime != null">AND tra.api_time &gt;= #{minTime}</if>
+        <if test="maxTime != null">AND tra.api_time &lt;= #{maxTime}</if>
+        GROUP BY parentId
+        ) rd ON rd.parentId = b.belong_id
+        WHERE sau.del_flag = 0 AND b.del_flag = 0
+        <if test="cooperateWay != null">AND sau.cooperate_way = #{cooperateWay}</if>
+        <if test="agentIds != null and agentIds.length > 0">
+            <foreach collection="agentIds" item="agentId" open=" AND b.agent_id IN (" close=")" separator=",">
+                #{agentId}
+            </foreach>
+        </if>
+        ORDER BY
+        <if test="siteNumsOrder != null">
+            <if test="siteNumsOrder == 0">tgs.siteNums ,</if>
+            <if test="siteNumsOrder == 1">tgs.siteNums DESC ,</if>
+        </if>
+        <if test="staffNumsOrder != null">
+            <if test="staffNumsOrder == 0">sta.staffNums ,</if>
+            <if test="staffNumsOrder == 1">sta.staffNums DESC ,</if>
+        </if>
+        <if test="containerNumsOrder != null">
+            <if test="containerNumsOrder == 0">con.containerNums ,</if>
+            <if test="containerNumsOrder == 1">con.containerNums DESC ,</if>
+        </if>
+        <if test="orderAmountOrder != null">
+            <if test="orderAmountOrder == 0">rd.orderAmount ,</if>
+            <if test="orderAmountOrder == 1">rd.orderAmount DESC ,</if>
+        </if>
+        <if test="earnAmountOrder != null">
+            <if test="earnAmountOrder == 0">rd.earnAmount ,</if>
+            <if test="earnAmountOrder == 1">rd.earnAmount DESC ,</if>
+        </if>
+        <if test="scaleOrder != null">
+            <if test="scaleOrder == 0">sau.agent_scale ,</if>
+            <if test="scaleOrder == 1">sau.agent_scale DESC ,</if>
+        </if>
+        rd.orderAmount DESC
+    </select>
+
+    <select id="agentScalesList" resultType="com.yunji.aggregate.model.vo.base.AgentSalesVO">
+        SELECT
+        sau.id AS agentId,
+        sau.agent_name AS agentName,
+        sau.agent_tel AS agentTel,
+        sau.cooperate_way AS cooperateWay,
+        sau.agent_scale AS agentScale,
+        IFNULL(tgs.siteNums,0) AS siteNums,
+        IFNULL(sta.staffNums,0) AS staffNums,
+        IFNULL(con.containerNums,0) AS containerNums,
+        IFNULL(ord.orderAmount,0) AS orderAmount,
+        IFNULL(ord.orderNums,0) AS orderNums
+        FROM
+        s_agent_user sau LEFT JOIN v3_belong b ON sau.belong_id = b.belong_id
+        LEFT JOIN ( SELECT count(*) AS siteNums, agent_id FROM v3_belong WHERE del_flag = 0 AND belong_type = '13' GROUP
+        BY agent_id ) tgs ON tgs.agent_id = b.agent_id
+        LEFT JOIN ( SELECT count(*) AS staffNums, agent_id FROM staff WHERE del_flag = 0 AND belong_id IS NOT NULL GROUP
+        BY agent_id) sta ON sta.agent_id = b.agent_id
+        LEFT JOIN ( SELECT count(*) AS containerNums, agent_id FROM t_container WHERE del_flag = 0 AND belong_id IS NOT
+        NULL GROUP BY agent_id) con ON con.agent_id = b.agent_id
+        LEFT JOIN ( SELECT count(*) AS productNums, agent_id FROM product_agent WHERE del_flag = 0 AND belong_id IS NOT
+        NULL GROUP BY agent_id) pro ON pro.agent_id = b.agent_id
+        LEFT JOIN (
+        SELECT
+        age.id AS agent_id ,
+        IFNULL(SUM(ord.actual_amount),0) AS orderAmount,
+        IFNULL(COUNT(ord.actual_amount),0) AS orderNums
+        FROM
+        t_order ord
+        LEFT JOIN
+        s_agent_user age ON ord.agent_id = age.id
+        WHERE
+        ord.order_status = 2
+        <if test="minTime != null">AND ord.pay_time &gt;= #{minTime}</if>
+        <if test="maxTime != null">AND ord.pay_time &lt;= #{maxTime}</if>
+        GROUP BY agent_id
+        ) ord ON ord.agent_id = b.agent_id
+        WHERE sau.del_flag = 0 AND b.del_flag = 0
+        <if test="cooperateWay != null">AND sau.cooperate_way = #{cooperateWay}</if>
+        <if test="agentIds != null and agentIds.length > 0">
+            <foreach collection="agentIds" item="agentId" open=" AND b.agent_id IN (" close=")" separator=",">
+                #{agentId}
+            </foreach>
+        </if>
+        ORDER BY
+        <if test="siteNumsOrder != null">
+            <if test="siteNumsOrder == 0">tgs.siteNums ,</if>
+            <if test="siteNumsOrder == 1">tgs.siteNums DESC ,</if>
+        </if>
+        <if test="staffNumsOrder != null">
+            <if test="staffNumsOrder == 0">sta.staffNums ,</if>
+            <if test="staffNumsOrder == 1">sta.staffNums DESC ,</if>
+        </if>
+        <if test="containerNumsOrder != null">
+            <if test="containerNumsOrder == 0">con.containerNums ,</if>
+            <if test="containerNumsOrder == 1">con.containerNums DESC ,</if>
+        </if>
+        <if test="orderAmountOrder != null">
+            <if test="orderAmountOrder == 0">ord.orderAmount ,</if>
+            <if test="orderAmountOrder == 1">ord.orderAmount DESC ,</if>
+        </if>
+        <if test="orderNumsOrder != null">
+            <if test="orderNumsOrder == 0">ord.orderNums ,</if>
+            <if test="orderNumsOrder == 1">ord.orderNums DESC ,</if>
+        </if>
+        ord.orderAmount DESC
+    </select>
+
+
+    <select id="agentList" resultType="com.yunji.aggregate.model.vo.base.AgentVO">
+        SELECT
+        sau.id,
+        sau.belong_id AS belongId,
+        sau.id AS agentId,
+        sau.agent_name AS agentName,
+        sau.agent_tel AS agentTel,
+        sau.container_limit AS containerLimit,
+        sau.cooperate_way AS cooperateWay,
+        sau.province_code AS provinceCode,
+        sau.province_name AS provinceName,
+        sau.city_code AS cityCode,
+        sau.city_name AS cityName,
+        sau.county_code AS countyCode,
+        sau.county_name AS countyName,
+        sau.region,
+        sau.address,
+        sau.del_flag AS delFlag,
+        sau.remarks AS remark,
+        sau.creator,
+        sau.create_name AS createName,
+        sau.create_time AS createTime,
+        sau.updater,
+        sau.update_name AS updateName,
+        sau.update_time AS updateTime,
+        sau.platform_scale AS platformScale,
+        sau.agent_scale AS agentScale,
+        b.scale_ratio AS agentScale,
+        b.deduct_ratio AS platformScale,
+        b.agent_mode AS agentMode,
+        b.scale_ratio AS scaleRatio,
+        b.deduct_ratio AS deductRatio,
+        b.earn_amount AS earnAmount,
+        b.cash_amount AS cashAmount,
+        b.remain_amount AS remainAmount,
+        b.frozen_amount AS frozenAmount,
+        b.refund_amount AS refundAmount,
+        IFNULL(tgs.siteNums,0) AS siteNums,
+        IFNULL(sta.staffNums,0) AS staffNums,
+        IFNULL(con.containerNums,0) AS containerNums,
+        IFNULL(pro.productNums,0) AS productNums
+        FROM
+        s_agent_user sau LEFT JOIN v3_belong b ON sau.belong_id = b.belong_id
+        LEFT JOIN ( SELECT count(*) AS siteNums, agent_id FROM v3_belong WHERE del_flag = 0 AND belong_type = '13' GROUP
+        BY agent_id ) tgs ON tgs.agent_id = b.agent_id
+        LEFT JOIN ( SELECT count(*) AS staffNums, agent_id FROM staff WHERE del_flag = 0 AND belong_id IS NOT NULL GROUP
+        BY agent_id) sta ON sta.agent_id = b.agent_id
+        LEFT JOIN ( SELECT count(*) AS containerNums, agent_id FROM t_container WHERE del_flag = 0 AND belong_id IS NOT
+        NULL GROUP BY agent_id) con ON con.agent_id = b.agent_id
+        LEFT JOIN ( SELECT count(*) AS productNums, agent_id FROM product_agent WHERE del_flag = 0 AND belong_id IS NOT
+        NULL GROUP BY agent_id) pro ON pro.agent_id = b.agent_id
+        WHERE
+        sau.del_flag = 0 AND b.del_flag = 0
+        <if test="agentName != null">AND sau.agent_name LIKE concat('%', #{agentName}, '%')</if>
+        <if test="agentTel != null">AND sau.agent_tel LIKE concat('%', #{agentTel}, '%')</if>
+        <if test="cooperateWay != null">AND sau.cooperate_way = #{cooperateWay}</if>
+
+        <if test="minContainerLimit != null">AND sau.container_limit &lt;= #{minContainerLimit}</if>
+        <if test="maxContainerLimit != null">AND sau.container_limit &gt;= #{maxContainerLimit}</if>
+
+        <if test="minCashAmount != null">AND b.cash_amount &lt;= #{minCashAmount}</if>
+        <if test="maxCashAmount != null">AND b.cash_amount &gt;= #{maxCashAmount}</if>
+
+        <if test="minEarnAmount != null">AND b.earn_amount &lt;= #{minEarnAmount}</if>
+        <if test="maxEarnAmount != null">AND b.earn_amount &gt;= #{maxEarnAmount}</if>
+
+        <if test="minRemainAmount != null">AND b.remain_amount &lt;= #{minRemainAmount}</if>
+        <if test="maxRemainAmount != null">AND b.remain_amount &gt;= #{maxRemainAmount}</if>
+
+        <if test="minFrozenAmount != null">AND b.frozen_amount &lt;= #{minFrozenAmount}</if>
+        <if test="maxFrozenAmount != null">AND b.frozen_amount &gt;= #{maxFrozenAmount}</if>
+
+        <if test="minSiteNums != null">AND IFNULL(tgs.siteNums, 0) &lt;= #{minSiteNums}</if>
+        <if test="maxSiteNums != null">AND IFNULL(tgs.siteNums, 0) &gt;= #{maxSiteNums}</if>
+
+        <if test="minStaffNums != null">AND IFNULL(sta.staffNums,0) &lt;= #{minStaffNums}</if>
+        <if test="maxStaffNums != null">AND IFNULL(sta.staffNums,0) &gt;= #{maxStaffNums}</if>
+
+        <if test="minContainerNums != null">AND IFNULL(con.containerNums,0) &lt;= #{minContainerNums}</if>
+        <if test="maxContainerNums != null">AND IFNULL(con.containerNums,0) &gt;= #{maxContainerNums}</if>
+
+        <if test="startTime != null">AND date_format(sau.create_time,'%y-%m-%d') &lt;=
+            date_format(#{startTime},'%y-%m-%d')
+        </if>
+        <if test="closeTime != null">AND date_format(sau.create_time,'%y-%m-%d') &gt;=
+            date_format(#{closeTime},'%y-%m-%d')
+        </if>
+        ORDER BY
+        <if test="siteNumsOrder != null">
+            <if test="siteNumsOrder == 0">siteNums ,</if>
+            <if test="siteNumsOrder == 1">siteNums desc,</if>
+        </if>
+        <if test="staffNumsOrder != null">
+            <if test="staffNumsOrder == 0">staffNums ,</if>
+            <if test="staffNumsOrder == 1">staffNums desc,</if>
+        </if>
+        <if test="containerNumsOrder != null">
+            <if test="containerNumsOrder == 0">containerNums ,</if>
+            <if test="containerNumsOrder == 1">containerNums desc,</if>
+        </if>
+        <if test="agentScaleOrder != null">
+            <if test="agentScaleOrder == 0">b.scale_ratio ,</if>
+            <if test="agentScaleOrder == 1">b.scale_ratio desc,</if>
+        </if>
+        sau.create_time DESC
+    </select>
+
+    <select id="memberList" resultType="com.yunji.aggregate.model.dto.base.MemberDTO">
+        SELECT id,
+        `status`,
+        `name`,
+        gender,
+        phone,
+        create_time,
+        birthday,
+        avatar,
+        unionid,
+        openid,
+        earn_amount,
+        cash_amount,
+        remain_amount,
+        frozen_amount,
+        refund_amount,
+        age_label,
+        constellation_label,
+        career_label,
+        social_label,
+        IFNULL(total_count, 0) as total_count,
+        IFNULL(total_amount, 0) as total_amount,
+        IFNULL(cancel_count, 0) as cancel_count
+        FROM member mem
+        LEFT JOIN (select count(*) as total_count, sum(actual_amount) as total_amount, member_id
+        from t_order
+        where order_status in (2, 3, 4, 5)
+        GROUP BY member_id) m1 ON mem.id = m1.member_id
+        LEFT JOIN (select count(*) as cancel_count, member_id
+        from t_order
+        where order_status = 7
+        GROUP BY member_id) m3 ON mem.id = m3.member_id
+        <where>
+            <if test="id != null">AND id = #{id}</if>
+            <if test="status != null">AND status = #{status}</if>
+            <if test="name != null">AND name like concat('%',#{name},'%')</if>
+            <if test="gender != null">AND gender = #{gender}</if>
+            <if test="phone != null">AND phone like concat('%',#{phone},'%')</if>
+            <if test="birthday != null">AND birthday = #{birthday}</if>
+            <if test="avatar != null">AND avatar = #{avatar}</if>
+            <if test="unionid != null">AND unionid = #{unionid}</if>
+            <if test="openid != null">AND openid = #{openid}</if>
+            <if test="earnAmount != null">AND earn_amount = #{earnAmount}</if>
+            <if test="cashAmount != null">AND cash_amount = #{cashAmount}</if>
+            <if test="remainAmount != null">AND remain_amount = #{remainAmount}</if>
+            <if test="frozenAmount != null">AND frozen_amount = #{frozenAmount}</if>
+            <if test="refundAmount != null">AND refund_amount = #{refundAmount}</if>
+            <if test="ageLabel != null">AND age_label = #{ageLabel}</if>
+            <if test="constellationLabel != null">AND constellation_label = #{constellationLabel}</if>
+            <if test="careerLabel != null">AND career_label = #{careerLabel}</if>
+            <if test="socialLabel != null">AND social_label = #{socialLabel}</if>
+            <if test="minTotalCount != null">AND IFNULL(total_count,0) &gt;= #{minTotalCount}</if>
+            <if test="maxTotalCount != null">AND IFNULL(total_count,0) &lt;= #{maxTotalCount}</if>
+            <if test="minTotalAmount != null">AND IFNULL(total_amount,0) &gt;= #{minTotalAmount}</if>
+            <if test="maxTotalAmount != null">AND IFNULL(total_amount,0) &lt;= #{maxTotalAmount}</if>
+            <if test="minRefundAmount != null">AND IFNULL(refund_amount,0) &gt;= #{minRefundAmount}</if>
+            <if test="maxRefundAmount != null">AND IFNULL(refund_amount,0) &lt;= #{maxRefundAmount}</if>
+            <if test="minCancelCount != null">AND IFNULL(cancel_count,0) &gt;= #{minCancelCount}</if>
+            <if test="maxCancelCount != null">AND IFNULL(cancel_count,0) &lt;= #{maxCancelCount}</if>
+            <if test="startCreateTime != null">AND DATE_FORMAT(create_time,'%y-%m-%d') &gt;=
+                DATE_FORMAT(#{startCreateTime},'%y-%m-%d')
+            </if>
+            <if test="closeCreateTime != null">AND DATE_FORMAT(create_time,'%y-%m-%d') &lt;=
+                DATE_FORMAT(#{closeCreateTime},'%y-%m-%d')
+            </if>
+        </where>
+        order by
+        <if test="totalCountOrder != null">
+            <if test="totalCountOrder == 0">total_count ,</if>
+            <if test="totalCountOrder == 1">total_count desc ,</if>
+        </if>
+        <if test="totalAmountOrder != null">
+            <if test="totalAmountOrder == 0">total_amount ,</if>
+            <if test="totalAmountOrder == 1">total_amount desc ,</if>
+        </if>
+        <if test="cancelCountOrder != null">
+            <if test="cancelCountOrder == 0">cancel_count ,</if>
+            <if test="cancelCountOrder == 1">cancel_count desc ,</if>
+        </if>
+        mem.create_time desc
+    </select>
+
+    <select id="siteList" resultType="com.yunji.aggregate.model.vo.base.SiteStatisticsVO">
+        SELECT
+        s.id AS id,
+        s.id AS managerId,
+        s.site_type AS siteType,
+        s.site_name AS siteName,
+        s.site_contacts AS siteContacts,
+        s.site_tel AS siteTel,
+        s.belong_id AS belongId,
+        s.province_name AS provinceName,
+        s.province_code AS provinceCode,
+        s.city_name AS cityName,
+        s.city_code AS cityCode,
+        s.county_name AS countyName,
+        s.county_code AS countyCode,
+        s.address AS address,
+        s.region AS region,
+        s.`status` AS `status`,
+        s.site_scale_dates AS siteScaleDates,
+        s.site_scale_datee AS siteScaleDatee,
+        s.remarks AS remarks,
+        s.del_flag AS delFlag,
+        s.creator AS creator,
+        s.create_name AS createName,
+        s.create_time AS createTime,
+        s.updater AS updater,
+        s.update_name AS updateName,
+        s.update_time AS updateTime,
+        au.id AS agentId,
+        au.agent_name AS agentName,
+        au.cooperate_way AS cooperateWay,
+        b.custom_price AS customPrice,
+        b.scale_type AS scaleType,
+        b.scale_ratio AS scale,
+        IFNULL( ts.staffNums, 0 ) AS staffNums,
+        IFNULL( tc.cabinetNums, 0 ) AS containerNums
+        FROM
+        t_site s
+        LEFT JOIN v3_belong b on s.belong_id = b.belong_id
+        LEFT JOIN ( SELECT count(*) AS cabinetNums, belong_id FROM t_container WHERE `del_flag` = 0 and belong_id is not
+        null GROUP BY belong_id ) tc ON b.belong_id = tc.belong_id
+        LEFT JOIN ( SELECT count(*) AS staffNums, manager_id FROM staff WHERE del_flag = 0 GROUP BY manager_id ) ts ON
+        b.site_id = ts.manager_id
+        LEFT JOIN s_agent_user au ON b.agent_id = au.id
+        WHERE s.del_flag = 0
+        <if test="id != null">AND s.id LIKE concat('%',#{id},'%')</if>
+        <if test="agentId != null">AND b.agent_id = #{agentId}</if>
+        <if test="parentId != null">AND b.parent_id = #{parentId}</if>
+        <if test="siteName != null">AND s.site_name LIKE concat('%',#{siteName},'%')</if>
+        <if test="siteTel != null">AND s.site_tel LIKE concat('%',#{siteTel},'%')</if>
+        <if test="siteType != null">AND s.site_type = #{siteType}</if>
+        <if test="minStaffNums != null">AND IFNULL(ts.staffNums, 0) &gt;= #{minStaffNums}</if>
+        <if test="maxStaffNums != null">AND IFNULL(ts.staffNums, 0) &lt;= #{maxStaffNums}</if>
+        <if test="minContainerNums != null">AND IFNULL(tc.cabinetNums, 0) &gt;= #{minContainerNums}</if>
+        <if test="maxContainerNums != null">AND IFNULL(tc.cabinetNums, 0) &lt;= #{maxContainerNums}</if>
+        <if test="status != null">AND s.`status` = #{status}</if>
+        <if test="customPrice != null">AND b.custom_price = #{customPrice}</if>
+        <if test="scaleType != null">AND b.scale_type = #{scaleType}</if>
+        ORDER BY
+        <if test="scaleOrder != null">
+            <if test="scaleOrder == 0">scale ,</if>
+            <if test="scaleOrder == 1">scale DESC ,</if>
+        </if>
+        <if test="staffNumsOrder != null">
+            <if test="staffNumsOrder == 0">staffNums ,</if>
+            <if test="staffNumsOrder == 1">staffNums DESC ,</if>
+        </if>
+        <if test="containerNumsOrder != null">
+            <if test="containerNumsOrder == 0">containerNums ,</if>
+            <if test="containerNumsOrder == 1">containerNums DESC ,</if>
+        </if>
+        s.create_time DESC
+    </select>
+
+    <select id="siteSalesList" resultType="com.yunji.aggregate.model.vo.base.SiteSalesStatisticsVO">
+        SELECT
+        s.site_type AS siteType,
+        s.site_name AS siteName,
+        s.site_tel AS siteTel,
+        au.id AS agentId,
+        au.agent_name AS agentName,
+        b.scale_ratio AS scale,
+        IFNULL( ts.staffNums, 0 ) AS staffNums,
+        IFNULL( tc.cabinetNums, 0 ) AS containerNums,
+        IFNULL( rd.orderNums, 0 ) AS orderNums,
+        IFNULL( rd.orderAmount , 0 ) AS orderAmount
+        FROM
+        t_site s
+        LEFT JOIN v3_belong b ON s.belong_id = b.belong_id
+        LEFT JOIN ( SELECT count(*) AS cabinetNums, belong_id FROM t_container WHERE `del_flag` = 0 AND belong_id IS NOT
+        NULL GROUP BY belong_id ) tc ON b.belong_id = tc.belong_id
+        LEFT JOIN ( SELECT count(*) AS staffNums, manager_id FROM staff WHERE del_flag = 0 GROUP BY manager_id ) ts ON
+        b.site_id = ts.manager_id
+        LEFT JOIN s_agent_user au ON b.agent_id = au.id
+        LEFT JOIN v3_belong P ON b.parent_id = p.belong_id
+        LEFT JOIN (
+        SELECT
+        sit.id AS site_id,
+        IFNULL( SUM( ord.actual_amount ), 0 ) AS orderAmount,
+        IFNULL( COUNT( ord.actual_amount ), 0 ) AS orderNums
+        FROM
+        t_order ord
+        LEFT JOIN t_site sit ON sit.id = ord.site_id
+        WHERE
+        ord.order_status = 2
+        <if test="minTime != null">AND ord.pay_time &gt;= #{minTime}</if>
+        <if test="maxTime != null">AND ord.pay_time &lt;= #{maxTime}</if>
+        GROUP BY
+        site_id
+        ) rd ON rd.site_id = s.id
+        WHERE
+        s.del_flag = 0
+        <if test="parentId != null">AND b.parent_id = #{parentId}</if>
+        <if test="agentIds != null and agentIds.length > 0">AND p.agent_id IN
+            <foreach collection="agentIds" item="agentId" open="(" close=")" separator=",">
+                #{agentId}
+            </foreach>
+        </if>
+        <if test="siteIds != null and siteIds.length > 0">AND b.site_id IN
+            <foreach collection="siteIds" item="siteId" open="(" close=")" separator=",">
+                #{siteId}
+            </foreach>
+        </if>
+        <if test="siteTypeIds != null and siteTypeIds.length > 0">AND s.site_type IN
+            <foreach collection="siteTypeIds" item="siteTypeId" open="(" close=")" separator=",">
+                #{siteTypeId}
+            </foreach>
+        </if>
+        ORDER BY
+        <if test="staffNumsOrder != null">
+            <if test="staffNumsOrder == 0">ts.staffNums ,</if>
+            <if test="staffNumsOrder == 1">ts.staffNums DESC ,</if>
+        </if>
+        <if test="containerNumsOrder != null">
+            <if test="containerNumsOrder == 0">tc.cabinetNums ,</if>
+            <if test="containerNumsOrder == 1">tc.cabinetNums DESC ,</if>
+        </if>
+        <if test="orderAmountOrder != null">
+            <if test="orderAmountOrder == 0">rd.orderAmount ,</if>
+            <if test="orderAmountOrder == 1">rd.orderAmount DESC ,</if>
+        </if>
+        <if test="orderNumsOrder != null">
+            <if test="orderNumsOrder == 0">rd.orderNums ,</if>
+            <if test="orderNumsOrder == 1">rd.orderNums DESC ,</if>
+        </if>
+        rd.orderAmount DESC
+    </select>
+
+    <select id="siteEarnsList" resultType="com.yunji.aggregate.model.vo.base.SiteEarnsStatisticsVO">
+        SELECT
+        s.site_type AS siteType,
+        s.site_name AS siteName,
+        s.site_tel AS siteTel,
+        au.id AS agentId,
+        au.agent_name AS agentName,
+        b.scale_type AS scaleType,
+        b.scale_ratio AS scaleRatio,
+        IFNULL(ts.staffNums, 0) AS staffNums,
+        IFNULL(tc.cabinetNums, 0) AS containerNums,
+        IFNULL(rd.earnAmount, 0) AS earnAmount,
+        IFNULL(rd.orderAmount, 0) AS orderAmount
+        FROM t_site s
+        LEFT JOIN v3_belong b ON s.belong_id = b.belong_id
+        LEFT JOIN (SELECT count(*) AS cabinetNums, belong_id
+        FROM t_container
+        WHERE `del_flag` = 0
+        AND belong_id IS NOT NULL
+        GROUP BY belong_id) tc ON b.belong_id = tc.belong_id
+        LEFT JOIN (SELECT count(*) AS staffNums, manager_id
+        FROM staff
+        WHERE del_flag = 0
+        GROUP BY manager_id) ts ON b.site_id = ts.manager_id
+        LEFT JOIN s_agent_user au ON b.agent_id = au.id
+        LEFT JOIN v3_belong P ON b.parent_id = p.belong_id
+        LEFT JOIN (
+        SELECT ord.belong_id AS belongId,
+        IFNULL(SUM(tra.trade_amount), 0) AS earnAmount,
+        IFNULL(SUM(ord.actual_amount), 0) AS orderAmount
+        FROM t_trade tra
+        LEFT JOIN
+        (
+        SELECT
+        t.order_id,t.order_code,
+        t.actual_amount AS actual_amount,
+        b.belong_id AS belong_id,
+        t.order_status
+        FROM
+        `t_order` t
+        LEFT JOIN
+        v3_belong b ON b.belong_id = t.belong_id
+        ) ord ON tra.transaction_no = ord.order_code
+        WHERE  ord.order_status = 2  AND tra.trade_type = 27
+        <if test="minTime != null">AND tra.api_time &gt;= #{minTime}</if>
+        <if test="maxTime != null">AND tra.api_time &lt;= #{maxTime}</if>
+        GROUP BY belongId
+        ) rd ON rd.belongId = s.belong_id
+        WHERE
+        s.del_flag = 0
+        <if test="scaleType != null">AND b.scale_type = #{scaleType}</if>
+        <if test="parentId != null">AND b.parent_id = #{parentId}</if>
+        <if test="agentIds != null and agentIds.length > 0">AND p.agent_id IN
+            <foreach collection="agentIds" item="agentId" open="(" close=")" separator=",">
+                #{agentId}
+            </foreach>
+        </if>
+        <if test="siteIds != null and siteIds.length > 0">AND b.site_id IN
+            <foreach collection="siteIds" item="siteId" open="(" close=")" separator=",">
+                #{siteId}
+            </foreach>
+        </if>
+        <if test="siteTypeIds != null and siteTypeIds.length > 0">AND s.site_type IN
+            <foreach collection="siteTypeIds" item="siteTypeId" open="(" close=")" separator=",">
+                #{siteTypeId}
+            </foreach>
+        </if>
+        ORDER BY
+        <if test="staffNumsOrder != null">
+            <if test="staffNumsOrder == 0">ts.staffNums ,</if>
+            <if test="staffNumsOrder == 1">ts.staffNums DESC ,</if>
+        </if>
+        <if test="containerNumsOrder != null">
+            <if test="containerNumsOrder == 0">tc.cabinetNums ,</if>
+            <if test="containerNumsOrder == 1">tc.cabinetNums DESC ,</if>
+        </if>
+        <if test="orderAmountOrder != null">
+            <if test="orderAmountOrder == 0">rd.orderAmount ,</if>
+            <if test="orderAmountOrder == 1">rd.orderAmount DESC ,</if>
+        </if>
+        <if test="earnAmountOrder != null">
+            <if test="earnAmountOrder == 0">rd.earnAmount ,</if>
+            <if test="earnAmountOrder == 1">rd.earnAmount DESC ,</if>
+        </if>
+        <if test="scaleOrder != null">
+            <if test="scaleOrder == 0">b.scale_ratio ,</if>
+            <if test="scaleOrder == 1">b.scale_ratio DESC ,</if>
+        </if>
+        rd.orderAmount DESC
+    </select>
+
+    <select id="staffList" resultType="com.yunji.aggregate.model.vo.base.StaffStatisticsVO">
+        SELECT
+        s.id,
+        s.belong_id,
+        s.staff_id,
+        s.staff_name,
+        s.staff_pwd,
+        s.sex,
+        s.age,
+        s.salt,
+        s.staff_tel,
+        s.`status`,
+        s.test_status,
+        s.balance,
+        s.scale_type,
+        s.scale,
+        sa.id AS agent_id,
+        sa.agent_name,
+        sa.cooperate_way AS cooperateWay,
+        ts.id AS site_id,
+        ts.site_name,
+        s.openid,
+        s.unionid,
+        s.del_flag,
+        s.creator,
+        s.create_name,
+        s.create_time,
+        s.updater,
+        s.update_name,
+        s.update_time,
+        s.fill_cargo_count,
+        s.manage_region as manageRegion
+        FROM
+        staff s
+        LEFT JOIN t_site ts on ts.id = s.manager_id
+        LEFT JOIN s_agent_user sa ON sa.id = s.agent_id
+        WHERE  s.del_flag = 0
+        <if test="id != null">AND s.id = #{id}</if>
+        <if test="staffId != null">AND s.staff_id LIKE concat('%',#{staffId},'%')</if>
+        <if test="staffName != null">AND s.staff_name LIKE concat('%',#{staffName},'%')</if>
+        <if test="staffTel != null">AND s.staff_tel LIKE concat('%', #{staffTel}, '%')</if>
+        <if test="status != null">AND s.`status` = #{status}</if>
+        <if test="scaleType != null">AND s.scale_type = #{scaleType}</if>
+        <if test="siteId != null">AND ts.id = #{siteId}</if>
+        <if test="siteName != null">AND ts.site_name LIKE concat('%', #{siteName}, '%')</if>
+        <if test="agentId != null">AND sa.id = #{agentId}</if>
+        <if test="agentName != null">AND sa.agent_name LIKE concat('%', #{agentName}, '%')</if>
+        <if test="managerId != null">AND ts.id = #{managerId}</if>
+        <if test="managerName != null">AND ts.site_name = concat('%', #{managerName}, '%')</if>
+        <if test="minAge != null">AND s.age &gt;= #{minAge}</if>
+        <if test="maxAge != null">AND s.age &lt;= #{maxAge}</if>
+        <if test="locationId != null">AND exists(select 1 from tr_staff_location where location_id = #{locationId} and staff_id = s.id)</if>
+        ORDER BY s.create_time DESC
+    </select>
+
+
+    <select id="containerLinkageQuery" resultType="com.yunji.aggregate.model.vo.analysis.LinkageQueryVO">
+        SELECT
+        con.container_id AS id,
+        con.container_name AS NAME
+        FROM
+        t_container con
+        LEFT JOIN s_agent_user age ON age.id = con.agent_id
+        LEFT JOIN t_site sit ON sit.id = con.site_id
+        WHERE con.del_flag = 0
+        <if test="containerType != null">
+            AND con.type_code = #{containerType}
+        </if>
+        <if test="agentIds != null and agentIds.length > 0">
+            <foreach collection="agentIds" item="agent" open=" AND age.agent_id IN (" close=")" separator=",">
+                #{agent}
+            </foreach>
+        </if>
+        <if test="siteIds != null and siteIds.length > 0">
+            <foreach collection="siteIds" item="siteId" open=" AND  sit.id IN (" close=")" separator=",">
+                #{siteId}
+            </foreach>
+        </if>
+        AND con.use_status=0
+    </select>
+
+    <select id="getSiteLocationVOList" resultType="com.yunji.aggregate.model.vo.base.SiteLocationStatisticsVO">
+        SELECT
+            tms.*,
+            IFNULL(staff_nums,0) as staffNums,
+            IFNULL(container_nums,0) as containerNums
+        FROM tm_site_location  tms
+        LEFT JOIN (SELECT count(id) staff_nums,location_id   FROM tr_staff_location GROUP BY location_id) trs ON tms.location_id = trs.location_id
+        LEFT JOIN (SELECT count(container_id) container_nums ,location_id  FROM t_container where del_flag = 0 GROUP BY location_id) con ON tms.location_id = con.location_id
+        where tms.del_flag = 0
+            <if test="locationName != null">     and  tms.location_name     like concat('%',#{locationName},'%')            </if>
+            <if test="agentName != null">        and  exists (select id from s_agent_user where id=tms.agent_id and del_flag = 0 and agent_name like concat('%',#{agentName},'%') )  </if>
+            <if test="siteName != null">         and  exists (select id from t_site where id = tms.site_id and del_flag = 0 and site_name like concat('%',#{siteName},'%'))  </if>
+            <if test="provinceCode != null">     and  tms.province_code     =  #{provinceCode}                              </if>
+            <if test="cityCode != null">         and  tms.city_code         =  #{cityCode}                                  </if>
+            <if test="countyCode != null">       and  tms.county_code       =  #{countyCode}                                </if>
+            <if test="siteId != null">           and  tms.site_id           =  #{siteId}                                    </if>
+            <if test="locationTypeIds != null and locationTypeIds.size > 0">
+                     and location_type_id in
+                     <foreach collection="locationTypeIds" item="locationTypeId" separator="," open="(" close=")">
+                         #{locationTypeId}
+                     </foreach>
+            </if>
+        ${orderSql}
+    </select>
+
+    <select id="searchFiled" resultType="java.lang.String">
+        select ${searchFiled} from tm_site_location tms
+        left join t_site sit on sit.id = tms.site_id
+        left join s_agent_user age on age.id = tms.agent_id
+        where tms.del_flag = 0
+        <if test="locationName != null">   and tms.location_name like concat('%',#{locationName},'%')    </if>
+        <if test="agentName != null">      and age.agent_name    like concat('%',#{agentName},'%')       </if>
+        <if test="siteName != null">       and sit.site_name     like concat('%',#{siteName},'%')        </if>
+        group by ${searchFiled}
+    </select>
+
+    <select id="locationSalesStats" resultType="com.yunji.aggregate.model.vo.analysis.LocationSalesStatsVO">
+        SELECT
+            tms.location_id,
+            tms.location_name,
+            tms.site_id,
+            tms.agent_id,
+            tms.location_type_id,
+            IFNULL(ss.c,0) as staff_nums,
+            IFNULL(tc.c,0) as container_nums,
+            IFNULL(ord.c,0) as order_nums,
+            IFNULL(ord.cc,0) as sales_volume,
+            IFNULL(ord.ccc,0) as sales_amount
+        FROM
+            tm_site_location tms
+            LEFT JOIN
+             (select count(1) c,location_id from tr_staff_location group by location_id
+       ) ss ON ss.location_id = tms.location_id
+            LEFT JOIN
+             (select count(1) c,location_id from t_container group by location_id
+       ) tc ON tc.location_id = tms.location_id
+            LEFT JOIN
+             (select count(1) c,sum(product_nums) cc,sum(actual_amount) ccc,location_id from t_order where order_status = 2 group by location_id
+       ) ord ON ord.location_id = tms.location_id
+        WHERE
+            tms.del_flag = 0
+            <if test="agentId != null">                and tms.agent_id             = #{agentId}                            </if>
+            <if test="locationTypeId != null">         and tms.location_type_id     = #{locationTypeId}                     </if>
+            <if test="locationName != null">           and tms.location_name        like concat('%',#{locationName},'%')    </if>
+            <if test="locationId != null">             and tms.location_id          = #{locationId}                         </if>
+            <if test="siteIds != null and siteIds.size >0 ">                and tms.site_id in
+                <foreach collection="siteIds" item="siteId" open="(" close=")" separator=",">
+                    #{siteId}
+                </foreach>
+            </if>
+        ${orderSql}
+    </select>
+
+    <select id="locationSalesChart" resultType="com.yunji.aggregate.model.vo.analysis.LocationSalesChartVO">
+        SELECT
+            tms.location_id,
+            tms.location_name,
+            IFNULL(sum(ord.product_nums),0) as sales_volume,
+            IFNULL(sum(ord.actual_amount),0) as sales_amount
+        FROM
+            tm_site_location tms
+        LEFT JOIN
+            t_order ord ON tms.location_id = ord.location_id and order_status = 2
+        WHERE
+            tms.del_flag = 0
+        <if test="siteId != null">                 and tms.site_id              = #{siteId}                                                         </if>
+        <if test="agentId != null">                and tms.agent_id             = #{agentId}                                                        </if>
+        <if test="locationTypeId != null">         and tms.location_type_id     = #{locationTypeId}                                                 </if>
+        <if test="locationName != null">           and tms.location_name        like concat('%',#{locationName},'%')                                </if>
+        <if test='startTime != null'>              and DATE_FORMAT(ord.pay_time,#{sqlDateFormat}) &gt;= DATE_FORMAT(#{startTime}, #{sqlDateFormat})    </if>
+        <if test='endTime != null'>                and DATE_FORMAT(ord.pay_time,#{sqlDateFormat}) &lt;= DATE_FORMAT(#{endTime}, #{sqlDateFormat})      </if>
+        <if test="locationId != null">             and tms.location_id          = #{locationId}                                                     </if>
+        <if test="siteIds != null and siteIds.size >0 ">                and tms.site_id in
+            <foreach collection="siteIds" item="siteId" open="(" close=")" separator=",">
+                #{siteId}
+            </foreach>
+        </if>
+        GROUP BY tms.location_id, tms.location_name
+        ${orderSql}
+
+    </select>
+
+    <select id="containerSalesStats" resultType="com.yunji.aggregate.model.vo.analysis.ContainerSalesStatsVO">
+        SELECT
+            con.container_id,
+            con.chip_sn,
+            con.qrcode,
+            con.container_name,
+            con.type_id,
+            con.agent_name,
+            con.manager_name as siteName,
+            tms.location_name,
+            tsl.location_type_name,
+            IFNULL(ord.c,0) order_nums,
+            IFNULL(ord.cc,0) sales_volume,
+            IFNULL(ord.ccc,0) sales_amount
+        FROM
+            t_container con
+                LEFT JOIN
+            tm_site_location tms ON tms.location_id = con.location_id
+                LEFT JOIN
+            tm_site_location_type tsl ON tms.location_type_id = tsl.location_type_id
+                LEFT JOIN
+            ( select count(1) c,sum(product_nums) cc, sum(actual_amount) ccc,container_id from t_order where order_status = 5 group by container_id) ord ON ord.container_id = con.container_id
+        WHERE con.del_flag = 0 AND con.belong_id IS NOT NULL
+            <if test="agentId != null">              and  con.agent_id         =  #{agentId}                            </if>
+            <if test="siteId != null">               and  con.site_id       =  #{siteId}                             </if>
+            <if test="locationName != null">         and  tms.location_name    like concat('%',#{locationName},'%')     </if>
+            <if test="locationTypeId != null">       and  tsl.location_type_id =  #{locationTypeId}                     </if>
+            <if test="containerName != null">        and  con.container_name   like concat('%',#{containerName},'%')    </if>
+        ${orderSql}
+    </select>
+
+    <select id="containerSalesChart" resultType="com.yunji.aggregate.model.vo.analysis.ContainerSalesChartVO">
+        SELECT
+            con.container_id,
+            con.container_name,
+            IFNULL(sum(ord.product_nums),0) as sales_volume,
+            IFNULL(sum(ord.actual_amount),0) as sales_amount
+        FROM
+            t_container con
+        LEFT JOIN
+            tm_site_location tms ON tms.location_id = con.location_id
+        LEFT JOIN
+            tm_site_location_type tsl ON tms.location_type_id = tsl.location_type_id
+        LEFT JOIN
+            t_order ord ON con.container_id = ord.container_id
+        WHERE con.del_flag = 0 AND con.belong_id IS NOT NULL
+        <if test="agentId != null">              and  con.agent_id         =  #{agentId}                            </if>
+        <if test="siteId != null">               and  con.site_id       =  #{siteId}                             </if>
+        <if test="locationName != null">         and  tms.location_name    like concat('%',#{locationName},'%')     </if>
+        <if test="locationTypeId != null">       and  tsl.location_type_id =  #{locationTypeId}                     </if>
+        <if test="containerName != null">        and  con.container_name   like concat('%',#{containerName},'%')    </if>
+        <if test='startTime != null'>            and DATE_FORMAT(ord.pay_time,#{sqlDateFormat}) &gt;= DATE_FORMAT(#{startTime}, #{sqlDateFormat}) </if>
+        <if test='endTime != null'>              and DATE_FORMAT(ord.pay_time,#{sqlDateFormat}) &lt;= DATE_FORMAT(#{endTime}, #{sqlDateFormat})   </if>
+        GROUP BY con.container_id, con.container_name
+        ${orderSql}
+    </select>
+
+    <select id="staffDataStats" resultType="com.yunji.aggregate.model.vo.analysis.StaffDataStatsVO">
+        SELECT
+        sta.staff_name,
+        sta.staff_tel,
+        sta.sex,
+        sta.manager_name AS site_name,
+        sta.agent_name,
+        ( SELECT count( 1 )  FROM tr_staff_location trs WHERE  sta.id = staff_id ) AS location_nums,
+        ( SELECT count( 1 )  FROM t_container WHERE del_flag = 0 AND sta.id = staff_id ) AS container_nums,
+        ( SELECT count( 1 )  FROM tl_maintain WHERE del_flag = 0 AND sta.id = staff_id ) AS cargo_nums,
+        ( SELECT IFNULL(sum( cargo_nums ),0)  FROM tl_maintain WHERE del_flag = 0 AND sta.id = staff_id ) AS cargo_product,
+        ( SELECT count( 1 )  FROM tl_take_delivery WHERE del_flag = 0 AND sta.id = staff_id ) AS take_nums,
+        ( SELECT IFNULL(sum( take_nums ),0)  FROM tl_take_delivery WHERE del_flag = 0 AND sta.id = staff_id ) AS take_product,
+        ( SELECT count( 1 ) FROM tl_maintain WHERE del_flag = 0 AND change_volt = 1 AND sta.id = staff_id ) AS change_volt_nums
+        FROM
+        staff sta
+        WHERE
+        sta.del_flag = 0
+                    <if test="agentId != null">                 and sta.agent_id     = #{agentId}                                </if>
+                    <if test="siteId != null">                  and sta.manager_id   = #{siteId}                                 </if>
+                    <if test="staffName != null">               and sta.staff_name   like concat('%',#{staffName},'%')           </if>
+        ${orderSql}
+
+        <!--                SELECT-->
+<!--            sta.staff_name,-->
+<!--            sta.staff_tel,-->
+<!--            sta.sex,-->
+<!--            sta.manager_name as site_name,-->
+<!--            sta.agent_name,-->
+<!--            IFNULL(trs.nums,0) as location_nums,-->
+<!--            IFNULL(con.nums,0) as container_nums,-->
+<!--            IFNULL(tma.count,0) as cargo_nums,-->
+<!--            IFNULL(tma.nums,0) as cargo_product,-->
+<!--            IFNULL(ttd.count,0) as take_nums,-->
+<!--            IFNULL(ttd.nums,0) as take_product,-->
+<!--            IFNULL(vo.count,0) as change_volt_nums-->
+<!--        FROM-->
+<!--            staff sta-->
+<!--        LEFT JOIN-->
+<!--        (select  staff_id, count(1) as nums from tr_staff_location group by staff_id) trs ON sta.id = trs.staff_id-->
+<!--        LEFT JOIN-->
+<!--        (select staff_id, count(1) as nums from t_container  where del_flag = 0 group by staff_id) con ON sta.id = con.staff_id-->
+<!--        LEFT JOIN-->
+<!--        (select staff_id, count(1) as count, sum(cargo_nums) as nums from tl_maintain where del_flag = 0 group by staff_id) tma ON sta.id = tma.staff_id-->
+<!--        LEFT JOIN-->
+<!--        (select staff_id, count(1) as count, sum(take_nums) as nums from tl_take_delivery where del_flag = 0 group by staff_id) ttd ON sta.id = ttd.staff_id-->
+<!--        LEFT JOIN-->
+<!--        (select staff_id, count(1) as count from tl_maintain where del_flag = 0  and change_volt = 1 group by staff_id) vo ON sta.id = vo.staff_id-->
+<!--        WHERE-->
+<!--            sta.del_flag = 0-->
+<!--            <if test="agentId != null">                 and sta.agent_id     = #{agentId}                                </if>-->
+<!--            <if test="siteId != null">                  and sta.manager_id   = #{siteId}                                 </if>-->
+<!--            <if test="staffName != null">               and sta.staff_name   like concat('%',#{staffName},'%')           </if>-->
+<!--        GROUP BY-->
+<!--            sta.staff_name,-->
+<!--            sta.staff_tel,-->
+<!--            sta.sex,-->
+<!--            sta.manager_name,-->
+<!--            sta.agent_name-->
+<!--        ${orderSql}-->
+    </select>
+</mapper>
