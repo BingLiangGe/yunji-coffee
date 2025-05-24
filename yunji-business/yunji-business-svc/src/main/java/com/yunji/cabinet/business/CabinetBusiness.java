@@ -841,22 +841,20 @@ public class CabinetBusiness extends BaseBusiness {
     }
 
     public ContainerProductVO getContainerProductByImei(String imei) {
-        Map<Integer, DeviceCellDetailDTO> numMap = CabinetCalculate.getNumMap(imei);
+       // Map<Integer, DeviceCellDetailDTO> numMap = CabinetCalculate.getNumMap(imei);
         ContainerProductVO vo = new ContainerProductVO();
         ContainerPriceBO cabinetPrice = CabinetCache.getCabinetPrice(imei);
         Map<String, ContainerProductDetailVO> productMap = Maps.newHashMap();
         List<ContainerCellPriceBO> cellPriceList = cabinetPrice.getCellPriceList();
         for (ContainerCellPriceBO cellPriceBO : cellPriceList) {
             String sku = cellPriceBO.getProductBelong().getProductDTO().getSku();
-            Integer ordinal = cellPriceBO.getCell().getOrdinal();
+            //Integer ordinal = cellPriceBO.getCell().getOrdinal();
             ContainerProductDetailVO detailVO = productMap.get(sku);
             if (detailVO == null)
                 detailVO = CabinetConvert.priceCellBO2VO(cellPriceBO);
-            Integer num = Optional.ofNullable(numMap.get(ordinal)).map(DeviceCellDetailDTO::getProductNums)
-                    .orElse(0);
-            // 如果通道的商品数量大于1 就减去1 如果=1就不减
-            num = num > 1 ? num - 1 : num;
-            detailVO.setMaxSaleNums(detailVO.getMaxSaleNums() + num);
+//            Integer num = Optional.ofNullable(numMap.get(ordinal)).map(DeviceCellDetailDTO::getProductNums)
+//                    .orElse(0);
+            detailVO.setMaxSaleNums(detailVO.getMaxSaleNums());
             productMap.put(sku, detailVO);
         }
         CabinetCacheDTO container = cabinetPrice.getContainer();

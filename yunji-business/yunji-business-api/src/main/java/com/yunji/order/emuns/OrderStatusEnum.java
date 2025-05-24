@@ -18,10 +18,11 @@ import java.util.Objects;
  */
 @Getter
 public enum OrderStatusEnum {
-    WAIT_PAYING(0, "待支付"),
+    WAIT_PAYING(0, "待付款"),
     //PAID(1, "支付中"),
-    PAY_SUCCESS(2, "支付成功"),
-    //ORDER_FINISH(3, "已完成"),
+    PAY_SUCCESS(2, "等待中"),
+    READY(3, "待取餐"),
+    ORDER_FINISH(4, "已完成"),
     ORDER_CANCEL(-1, "已关闭");
 
     private final Integer code;
