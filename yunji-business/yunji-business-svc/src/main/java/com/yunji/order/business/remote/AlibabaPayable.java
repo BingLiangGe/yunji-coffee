@@ -47,13 +47,13 @@ public class AlibabaPayable {
     private static final Logger logs = LoggerFactory.getLogger(AlibabaPayable.class);
 
     @Value("${alipay.apply.appid:xxx}")
-    private String appid;
+    private  String appid;
 
     @Value("${yunji.profile:xxx}")
-    private String profile;
+    private  String profile;
 
     @Value("${alipay.apply.privateKey:xxx}")
-    private String privateKey;
+    private  String privateKey;
 
     @Resource
     RedisCache redisCache;
@@ -75,7 +75,7 @@ public class AlibabaPayable {
      * @Desc 设置支付宝配置
      * @Date 2024-04-22 19:38:21.357
      */
-    private AlipayConfig getAlipayConfig() {
+    public   AlipayConfig getAlipayConfig() {
         // 安全创建实例
         AlipayConfig alipay = new AlipayConfig();
 

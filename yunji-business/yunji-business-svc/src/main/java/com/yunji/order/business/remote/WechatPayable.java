@@ -171,7 +171,7 @@ public class WechatPayable implements PayableHandler {
      * @Desc 构建微信请求客户端
      * @Date 2024-04-12 10:07:34
      */
-    private CloseableHttpClient buildHTTPClient() {
+    public CloseableHttpClient buildHTTPClient() {
         // 加载商家私钥
         PrivateKey merchantPrivateKey = PemUtil.loadPrivateKey(new ByteArrayInputStream(WECHAT_PRIVATE_KEY.getBytes(UTF_8)));
         // 初始化商家私钥签名器
