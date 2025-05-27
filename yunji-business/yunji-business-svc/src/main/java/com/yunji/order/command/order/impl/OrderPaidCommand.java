@@ -64,11 +64,11 @@ public class OrderPaidCommand extends AbsOrderCommand<OrderPaidCommandDTO, Boole
                     new DeviceCommandDTO(DeviceEventEnum.ORDER.name(), DeviceCommandEnum.OPEN_SHIPPING.name(), order.getChipImei(), shoppingList));
             deviceEventDTO.setMemberId(order.getMemberId());
             ack = DeviceCommandEngine.executeEvent(deviceEventDTO);
-            //FIXME 先循环调
-            for (OrderOrdinalDO ordinalDO : purchase) {
-                orderConsumer.updateCabinetCell(ordinalDO.getProductNums(), ordinalDO.getOrdinal(),
-                        order.getContainerId(), 1);
-            }
+//            //FIXME 先循环调
+//            for (OrderOrdinalDO ordinalDO : purchase) {
+//                orderConsumer.updateCabinetCell(ordinalDO.getProductNums(), ordinalDO.getOrdinal(),
+//                        order.getContainerId(), 1);
+//            }
 
         } catch (Exception e) {
             log.error("OrderPaidCommand DeviceCommandEngine executeEvent error data:{}", JsonUtil.toJsonString(deviceEventDTO), e);

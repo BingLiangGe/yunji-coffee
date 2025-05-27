@@ -76,7 +76,7 @@ public class ContainerProductDetailVO {
     private BigDecimal discountPrice;
 
     @ApiModelProperty("最大购买数量")
-    private Integer maxSaleNums = 0;
+    private Integer maxSaleNums = 5;
 
     @ApiModelProperty("商品属性")
     private List<ProductAttrCacheDTO> attrValues;
