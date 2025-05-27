@@ -619,7 +619,7 @@ public class CabinetOperateBusiness extends BaseBusiness {
         CabinetValidate.checkCabinetBind(cabinet.getAgentId());
         String chip = cabinet.getChipImei();
         logs.info("【员工操作】货柜芯片信息:{}", chip);
-//        Assert.isTrue(DeviceCommandEngine.online(chip), ErrorEnum.BUSINESS_712002.getText());
+        Assert.isTrue(DeviceCommandEngine.online(chip), ErrorEnum.BUSINESS_712002.getText());
         LoginInfo user = SystemContext.getUser();
         Assert.isTrue(BeanUtils.isNotNull(user), "请先登录");
         // 判断员工是否能打开对应的货柜
