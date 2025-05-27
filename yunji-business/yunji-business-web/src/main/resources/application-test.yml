@@ -92,7 +92,7 @@ token:
   # 令牌有效期(默认30分钟)
   expireTime: 10000
 yunji:
-  profile: /app/runtime/coffee/webapp/download
+  profile: /app/runtime/hygiene/webapp/download
   host: https://hge-test.lcllq.com
   environment: T
 alipay:

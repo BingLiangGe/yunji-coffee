@@ -10,6 +10,8 @@ import com.alipay.api.request.AlipayTradePrecreateRequest;
 import com.alipay.api.response.AlipayTradePrecreateResponse;
 import com.wechat.pay.contrib.apache.httpclient.util.PemUtil;
 import com.wechat.pay.java.core.RSAAutoCertificateConfig;
+import com.wechat.pay.java.service.payments.jsapi.JsapiService;
+import com.wechat.pay.java.service.payments.jsapi.model.Payer;
 import com.wechat.pay.java.service.payments.nativepay.model.Amount;
 import com.wechat.pay.java.service.payments.nativepay.model.PrepayRequest;
 import com.wechat.pay.java.service.payments.nativepay.NativePayService;
@@ -20,6 +22,7 @@ import com.yunji.common.base.response.ResponseHelper;
 import com.yunji.common.event.EventConstant;
 import com.yunji.common.event.RedissonEventBus;
 import com.yunji.common.event.entity.RedissonEvent;
+import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.coupon.bo.OrderAmtBO;
 import com.yunji.coupon.dto.OrderAndCouponDTO;
@@ -158,6 +161,32 @@ public class AppOrderController extends BaseController {
 
     @Resource
     private WechatPayable payable;
+
+    @ApiOperation("微信jsapi下单")
+    @PostMapping(value = "/wechatJsapiOrder")
+    public Response<String> payJsapiOrder() {
+        RSAAutoCertificateConfig config = new RSAAutoCertificateConfig.Builder()
+                .merchantId(PayCode.MCH_ID)
+                .merchantSerialNumber(PayCode.MCH_SERIAL_NO)
+                .privateKey(PemUtil.loadPrivateKey(new ByteArrayInputStream(WECHAT_PRIVATE_KEY.getBytes(UTF_8))))
+                .apiV3Key(PayCode.API_V3KEY).build();
+        JsapiService service = new JsapiService.Builder().config(config).build();
+        com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest request = new com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest();
+        request.setAppid("wxed1a97fef55297a3");
+        request.setMchid(PayCode.MCH_ID);
+        request.setDescription("测试商品");
+        request.setOutTradeNo("T20250527150835000001");
+        request.setNotifyUrl("https://cs-coofe.lcllq.com/gateway/wechat/trade/callback");
+        com.wechat.pay.java.service.payments.jsapi.model.Amount amount = new com.wechat.pay.java.service.payments.jsapi.model.Amount();
+        amount.setTotal(1);
+        request.setAmount(amount);
+        Payer payer = new Payer();
+        payer.setOpenid("o0uv261PSkndy2_JcQ3aUK07JEkE");
+        request.setPayer(payer);
+        com.wechat.pay.java.service.payments.jsapi.model.PrepayResponse response = service.prepay(request);
+        System.out.println(JsonUtil.toJsonString(response));
+        return ResponseHelper.success();
+    }
 
     @ApiOperation("微信二维码下单")
     @PostMapping(value = "/wechatQrcodeOrder")
