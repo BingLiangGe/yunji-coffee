@@ -70,6 +70,7 @@ public class GateWayOperateController extends BaseController {
 
     @ApiOperation("4.员工端扫码后关闭货柜接口")
     @PostMapping("scanCodeCloseContainer")
+    @RepeatSubmit
     public Response<String> scanCodeCloseContainer(@Valid @RequestBody CabinetCargoDTO dto) {
         return ResponseHelper.success(business.closedCabinet(dto));
     }

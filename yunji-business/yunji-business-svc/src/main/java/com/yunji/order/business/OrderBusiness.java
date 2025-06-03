@@ -14,6 +14,7 @@ import com.yunji.common.base.BaseBusiness;
 import com.yunji.common.cache.LockUtil;
 import com.yunji.common.constant.HTTPStatus;
 import com.yunji.common.constant.LockCacheConstant;
+import com.yunji.common.trade.enums.PayMode;
 import com.yunji.common.enums.business.TradeTypes;
 import com.yunji.common.event.notice.SellProductNoticeEvent;
 import com.yunji.common.exception.ServiceException;

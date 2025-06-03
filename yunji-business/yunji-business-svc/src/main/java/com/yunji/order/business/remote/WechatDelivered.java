@@ -2,14 +2,13 @@ package com.yunji.order.business.remote;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.yunji.common.cache.RedisCache;
 import com.yunji.common.utils.StringUtils;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.common.utils.http.HttpUtils;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.RequestDO;
-import com.yunji.order.emuns.PayMode;
+import com.yunji.common.trade.enums.PayMode;
 import com.yunji.order.emuns.RemoteTypes;
 import com.yunji.order.emuns.ResultTypes;
 import com.yunji.order.service.RequestService;
@@ -24,8 +23,8 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-import static com.yunji.order.contstant.PayCode.WECHAT_ACCESS_TOKEN;
-import static com.yunji.order.contstant.PayCode.WECHAT_ORDER_LOGISTICS;
+import static com.yunji.common.trade.constant.PayCode.WECHAT_ACCESS_TOKEN;
+import static com.yunji.common.trade.constant.PayCode.WECHAT_ORDER_LOGISTICS;
 import static com.yunji.order.contstant.WechatCode.WECHAT_CREDENTIAL_TOKEN;
 
 /**

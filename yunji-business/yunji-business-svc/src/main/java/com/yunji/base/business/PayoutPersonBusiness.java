@@ -6,7 +6,7 @@ import com.yunji.common.base.BaseBusiness;
 import com.yunji.common.enums.common.UserType;
 import com.yunji.common.model.dto.LoginInfo;
 import com.yunji.common.utils.bean.BeanUtils;
-import com.yunji.order.emuns.PayMode;
+import com.yunji.common.trade.enums.PayMode;
 import com.yunji.system.context.SystemContext;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;

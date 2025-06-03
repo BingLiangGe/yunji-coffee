@@ -75,8 +75,8 @@
         <mybatis-plus.version>3.5.8</mybatis-plus.version>
         <!-- 解析客户端信息 -->
         <bitwalker.version>1.21</bitwalker.version>
-        <!-- 微信支付工具 -->
-        <wechat.version>0.2.2</wechat.version>
+<!--        &lt;!&ndash; 微信支付工具 &ndash;&gt;-->
+<!--        <wechat.version>0.2.2</wechat.version>-->
         <!-- 阿里支付工具 -->
         <alipay.version>4.39.48.ALL</alipay.version>
         <!-- 日志过滤规则 -->
@@ -278,11 +278,11 @@
                 <version>${bitwalker.version}</version>
             </dependency>
             <!-- 微信支付 -->
-            <dependency>
-                <groupId>com.github.wechatpay-apiv3</groupId>
-                <artifactId>wechatpay-apache-httpclient</artifactId>
-                <version>${wechat.version}</version>
-            </dependency>
+<!--            <dependency>-->
+<!--                <groupId>com.github.wechatpay-apiv3</groupId>-->
+<!--                <artifactId>wechatpay-apache-httpclient</artifactId>-->
+<!--                <version>${wechat.version}</version>-->
+<!--            </dependency>-->
             <!-- 阿里支付 -->
             <dependency>
                 <groupId>com.alipay.sdk</groupId>
@@ -307,11 +307,11 @@
                 <artifactId>aliyun-java-sdk-dysmsapi</artifactId>
                 <version>${dysmsapi.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.aliyun</groupId>
-                <artifactId>aliyun-java-sdk-core</artifactId>
-                <version>${core.version}</version>
-            </dependency>
+<!--            <dependency>-->
+<!--                <groupId>com.aliyun</groupId>-->
+<!--                <artifactId>aliyun-java-sdk-core</artifactId>-->
+<!--                <version>${core.version}</version>-->
+<!--            </dependency>-->
         </dependencies>
     </dependencyManagement>
     <distributionManagement>

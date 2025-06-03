@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import com.wechat.pay.contrib.apache.httpclient.WechatPayHttpClientBuilder;
 import com.wechat.pay.contrib.apache.httpclient.auth.AutoUpdateCertificatesVerifier;
 import com.wechat.pay.contrib.apache.httpclient.auth.PrivateKeySigner;
@@ -19,7 +20,7 @@ import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.order.bo.PayableBO;
 import com.yunji.order.business.WechatBusiness;
 import com.yunji.order.domain.RequestDO;
-import com.yunji.order.emuns.PayMode;
+import com.yunji.common.trade.enums.PayMode;
 import com.yunji.order.emuns.PayState;
 import com.yunji.order.emuns.RemoteTypes;
 import com.yunji.order.emuns.ResultTypes;
@@ -48,7 +49,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.yunji.order.contstant.PayCode.*;
+import static com.yunji.common.trade.constant.PayCode.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 /**

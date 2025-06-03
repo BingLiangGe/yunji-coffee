@@ -10,7 +10,7 @@ import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.coupon.dto.OrderScaleDTO;
 import com.yunji.order.domain.PayoutDO;
 import com.yunji.order.domain.TradeDO;
-import com.yunji.order.emuns.PayMode;
+import com.yunji.common.trade.enums.PayMode;
 import com.yunji.order.emuns.PayTypes;
 import com.yunji.order.vo.OrderScaleVO;
 import com.yunji.order.vo.TradeVO;

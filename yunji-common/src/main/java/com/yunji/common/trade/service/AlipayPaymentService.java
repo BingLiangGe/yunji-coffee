@@ -1,0 +1,124 @@
+package com.yunji.common.trade.service;
+
+
+
+import com.alipay.api.AlipayApiException;
+import com.alipay.api.AlipayClient;
+import com.alipay.api.DefaultAlipayClient;
+import com.alipay.api.domain.AlipayFundTransUniTransferModel;
+import com.alipay.api.domain.AlipayTradePrecreateModel;
+import com.alipay.api.domain.AlipayTradeRefundModel;
+import com.alipay.api.domain.Participant;
+import com.alipay.api.request.AlipayFundTransUniTransferRequest;
+import com.alipay.api.request.AlipayTradePrecreateRequest;
+import com.alipay.api.request.AlipayTradeRefundRequest;
+import com.alipay.api.response.AlipayFundTransUniTransferResponse;
+import com.alipay.api.response.AlipayTradePrecreateResponse;
+import com.alipay.api.response.AlipayTradeRefundResponse;
+import com.yunji.common.exception.ServiceException;
+
+import com.yunji.common.trade.entity.bo.PayBO;
+import com.yunji.common.trade.entity.bo.QrCodePayBO;
+import com.yunji.common.trade.entity.bo.RefundBO;
+import com.yunji.common.trade.entity.bo.TransferBO;
+import com.yunji.common.trade.config.AlibabaPayConfig;
+import com.yunji.common.trade.entity.dto.PayDTO;
+import com.yunji.common.trade.factory.TradePaymentsFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+
+@Slf4j
+@Service(TradePaymentsFactory.ALIPAY)
+public class AlipayPaymentService implements IPaymentEngine {
+
+    @Resource
+    private AlibabaPayConfig config;
+
+    private final String OFFLINE = "QR_CODE_OFFLINE";
+
+    private final String TRANSFER_BIZSCENE = "DIRECT_TRANSFER";
+
+    private final String TRANSFER_PRODUCT_CODE = "TRANS_ACCOUNT_NO_PWD";
+
+    private final String IDENTITY_TYPE = "ALIPAY_LOGON_ID";
+
+    @Override
+    public PayDTO pay(PayBO bo) throws AlipayApiException {
+        //        DefaultAlipayClient alipayClient = new DefaultAlipayClient(config.initConfig());
+//        AlipayTradeAppPayRequest request = new AlipayTradeAppPayRequest();
+//        AlipayTradeAppPayModel model = new AlipayTradeAppPayModel();
+//        model.setOutTradeNo(bo.getTradeNo());
+//        model.setTotalAmount(bo.getAmount().toString());
+//        model.setSubject(bo.getProductName());
+//        request.setBizModel(model);
+//        try {
+//            AlipayTradeAppPayResponse response = alipayClient.certificateExecute(request);
+//        } catch (AlipayApiException e) {
+//            throw new RuntimeException(e.getMessage());
+//        }
+        return null;
+    }
+
+    @Override
+    public String qrcodePay(QrCodePayBO bo) throws AlipayApiException {
+        AlipayClient alipayClient = new DefaultAlipayClient(config.initConfig());
+        AlipayTradePrecreateRequest request = new AlipayTradePrecreateRequest();
+        AlipayTradePrecreateModel model = new AlipayTradePrecreateModel();
+        model.setOutTradeNo(bo.getTradeNo());
+        model.setTotalAmount(bo.getAmount().toString());
+        model.setSubject(bo.getProductName());
+        model.setProductCode(OFFLINE);
+        request.setBizModel(model);
+        AlipayTradePrecreateResponse response = null;
+        try {
+            response = alipayClient.certificateExecute(request);
+        } catch (AlipayApiException e) {
+            throw new RuntimeException(e.getMessage());
+        }
+        return response.getQrCode();
+    }
+
+    @Override
+    public boolean transfer(TransferBO bo) throws AlipayApiException {
+        AlipayClient alipayClient = new DefaultAlipayClient(config.initConfig());
+        AlipayFundTransUniTransferRequest request = new AlipayFundTransUniTransferRequest();
+        AlipayFundTransUniTransferModel model = new AlipayFundTransUniTransferModel();
+        model.setOutBizNo(bo.getTransferNO());
+        model.setTransAmount(bo.getTransferAmount().toString());
+        model.setBizScene(TRANSFER_BIZSCENE);
+        model.setProductCode(TRANSFER_PRODUCT_CODE);
+        model.setOrderTitle(bo.getTransferRemark());
+        Participant payeeInfo = new Participant();
+        payeeInfo.setIdentityType(IDENTITY_TYPE);
+        payeeInfo.setIdentity(bo.getPayee());
+        payeeInfo.setName(bo.getPayeeSign());
+        model.setPayeeInfo(payeeInfo);
+        request.setBizModel(model);
+        try {
+            AlipayFundTransUniTransferResponse response = alipayClient.certificateExecute(request);
+        } catch (AlipayApiException e) {
+            throw new ServiceException(e.getMessage());
+        }
+        return false;
+    }
+
+    @Override
+    public boolean refund(RefundBO bo) throws AlipayApiException {
+        AlipayClient alipayClient = new DefaultAlipayClient(config.initConfig());
+        AlipayTradeRefundRequest request = new AlipayTradeRefundRequest();
+        AlipayTradeRefundModel model = new AlipayTradeRefundModel();
+        model.setOutTradeNo(bo.getTradeNo());
+        model.setRefundAmount(bo.getRefundAmount().toString());
+        model.setRefundReason(bo.getRefundRemark());
+        request.setBizModel(model);
+        try {
+            AlipayTradeRefundResponse reponse = alipayClient.certificateExecute(request);
+        } catch (AlipayApiException e) {
+            throw new ServiceException(e.getMessage());
+        }
+        return false;
+    }
+
+}

@@ -17,7 +17,7 @@ import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.order.ali.AliPayoutRespDTO;
 import com.yunji.order.bo.PayableBO;
 import com.yunji.order.domain.RequestDO;
-import com.yunji.order.emuns.PayMode;
+import com.yunji.common.trade.enums.PayMode;
 import com.yunji.order.emuns.RemoteTypes;
 import com.yunji.order.emuns.ResultTypes;
 import com.yunji.order.service.RequestService;
@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.Resource;
 import java.math.RoundingMode;
 
-import static com.yunji.order.contstant.PayCode.*;
+import static com.yunji.common.trade.constant.PayCode.*;
 
 /**
  * @Project: yunji-coffee

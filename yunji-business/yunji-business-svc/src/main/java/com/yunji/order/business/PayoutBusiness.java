@@ -26,7 +26,7 @@ import com.yunji.order.domain.PayoutDO;
 import com.yunji.order.domain.TradeDO;
 import com.yunji.order.dto.PayoutCreateDTO;
 import com.yunji.order.dto.PayoutPageDTO;
-import com.yunji.order.emuns.PayMode;
+import com.yunji.common.trade.enums.PayMode;
 import com.yunji.order.emuns.PayoutStatusEnum;
 import com.yunji.order.service.PayoutService;
 import com.yunji.order.service.TradeService;
