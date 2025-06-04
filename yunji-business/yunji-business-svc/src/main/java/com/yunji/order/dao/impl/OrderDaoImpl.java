@@ -150,4 +150,13 @@ public class OrderDaoImpl extends BaseDaoImpl<IOrderMapper, OrderDO> implements 
     public boolean updateOrderStatus(OrderModifyStatusBO bo) {
         return modifyStatusById(bo, OrderDO::getOrderId, OrderDO::getOrderStatus);
     }
+
+//    @Override
+//    public List<OrderDO> listDeliveryOrder(ListDeliveryOrderBO bo) {
+//        return lambdaQuery().select(OrderDO::getOrderId, OrderDO::getOrderCode, OrderDO::getOrderStatus,
+//                        OrderDO::getCreateTime, OrderDO::getPayCode, OrderDO::getOpenId)
+//                .eq(OrderDO::getSendProduct, bo.getSendProduct()).eq(OrderDO::getOrderStatus, bo.getOrderStatus())
+//                .le(OrderDO::getCreateTime,bo.getTime()).list();
+//    }
+
 }

@@ -84,7 +84,17 @@ public class OrderDetailDO extends BaseDO {
     @ApiModelProperty("应收单价金额")
     private BigDecimal payableUnitAmount;
 
-    public OrderDetailDO(){}
+    //--------咖啡机字段----------
+    @ApiModelProperty("配方参数")
+    private String customOptions;
+
+    @ApiModelProperty("配方参数md5")
+    private String customOptionsMd5;
+    //--------咖啡机字段----------
+
+    public OrderDetailDO() {
+    }
+
     public OrderDetailDO(Long productId, Integer productNums) {
         this.productId = productId;
         this.productNums = productNums;

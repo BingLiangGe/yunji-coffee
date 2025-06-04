@@ -86,6 +86,7 @@ public class OrderPaidCommand extends AbsOrderCommand<OrderPaidCommandDTO, Boole
         updateOrder.setPlateAmt(scaleMap.get(ScaleBelongTypeEnum.PLATE).getAmt());
         updateOrder.setAgentAmt(scaleMap.get(ScaleBelongTypeEnum.AGENT).getAmt());
         updateOrder.setSiteAmt(scaleMap.get(ScaleBelongTypeEnum.SITE).getAmt());
+        updateOrder.setPickupNo("");
         boolean b = orderService.updateOrder(updateOrder);
         if (b) {
             // 发送分润事件 如果分润失败 订单依然支付成功 订单有个分润状态代表订单是否分润成功

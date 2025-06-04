@@ -22,4 +22,10 @@ public class OrderCreateDTO {
 
     @Valid
     private List<OrderDetailDTO> orderDetails;
+
+    @ApiModelProperty(hidden = true)
+    private String orderSource;
+
+    @ApiModelProperty(value = "口味选择")
+    private List<String> customOptionList;
 }

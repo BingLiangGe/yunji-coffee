@@ -248,6 +248,13 @@ public class OrderDO extends BaseDO implements Serializable {
     @Excel(name = "关闭时间", dateFormat = "yyyy-MM-dd HH:mm:ss", width = 20)
     private Date closedTime;
 
+    //--------咖啡机字段----------
+
+    @ApiModelProperty("取餐号")
+    private String pickupNo;
+
+    //--------咖啡机字段----------
+
     @TableField(exist = false)
     @ApiModelProperty("优惠券名称")
     private String couponName;

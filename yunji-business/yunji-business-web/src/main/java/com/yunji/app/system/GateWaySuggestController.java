@@ -1,9 +1,9 @@
-package com.yunji.app.message;
+package com.yunji.app.system;
 
-import com.yunji.cabinet.business.FeedbackBusiness;
+import com.yunji.base.business.SuggestBusiness;
 import com.yunji.common.base.response.Response;
 import com.yunji.common.base.response.ResponseHelper;
-import com.yunji.common.model.dto.MemberFeedbackDTO;
+import com.yunji.common.model.dto.MemberSuggestDTO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,25 +17,25 @@ import javax.validation.Valid;
 /**
  * @Project: yunji-coffee
  * @Package: com.yunji.app.message
- * @Title: GateWayFeedbackController
+ * @Title: GateWaySuggestController
  * <p>
  * History:
  * Date                     Version     Author          Summary
  * ============================================================
- * 2024-10-30 09:58:18      V1.0        HuaAo       新建类
+ * 2024-10-30 18:19:07      V1.0        HuaAo       新建类
  */
 @RestController
 @Api(tags = "移动端-故障模块")
-@RequestMapping("/gateway/feedback")
-public class GateWayFeedbackController {
+@RequestMapping("/gateway/suggest")
+public class GateWaySuggestController {
 
     @Resource
-    FeedbackBusiness business;
+    SuggestBusiness business;
 
-    @ApiOperation("添加故障问题")
-    @PostMapping("/addFeedback")
-    public Response<?> addFeedback(@Valid @RequestBody MemberFeedbackDTO dto) {
-        return ResponseHelper.handle(business.addMemberFeedback(dto), "添加成功");
+    @ApiOperation("增加建议")
+    @PostMapping("/addSuggest")
+    public Response<?> addSuggest(@Valid @RequestBody MemberSuggestDTO dto) {
+        return ResponseHelper.handle(business.create(dto), "创建失败");
     }
 
 }

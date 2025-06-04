@@ -238,8 +238,11 @@
             <if test="productName != null">            and  pro.product_name   like concat('%',#{productName},'%')             </if>
             <if test="belongId != null">               and  tms.belong_id      = #{belongId}                                   </if>
             <if test="locationId != null">             and  tms.location_id    = #{locationId}                                 </if>
-        GROUP BY cc.product_id
-
+        GROUP BY cc.product_id,
+        pro.product_name,
+        pro.album_pics,
+        su.cell_status,
+        su.update_time
     </select>
 
     <select id="searchFillCargoList" resultType="com.yunji.aggregate.model.vo.container.FillCargoContainerVO">

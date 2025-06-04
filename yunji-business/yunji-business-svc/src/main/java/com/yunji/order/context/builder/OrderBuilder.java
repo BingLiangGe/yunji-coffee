@@ -8,6 +8,7 @@ import com.yunji.common.model.domain.SiteDO;
 import com.yunji.common.model.domain.SiteLocationDO;
 import com.yunji.common.model.domain.StaffDO;
 import com.yunji.common.model.dto.LoginInfo;
+import com.yunji.common.utils.StringUtils;
 import com.yunji.coupon.dto.OrderAmtDTO;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.system.context.SystemContext;
@@ -30,10 +31,17 @@ public class OrderBuilder {
 
     public OrderBuilder buildMember() {
         LoginInfo loginInfo = SystemContext.getUser();
-        order.setMemberId(loginInfo.getUserId());
-        order.setMemberName(loginInfo.getNickname());
-        order.setMemberPhone(loginInfo.getPhone());
-        order.setOpenId(loginInfo.getOpenId());
+        if(loginInfo != null) {
+            order.setMemberId(loginInfo.getUserId());
+            order.setMemberName(loginInfo.getNickname());
+            order.setMemberPhone(loginInfo.getPhone());
+            order.setOpenId(loginInfo.getOpenId());
+        }else {
+            order.setMemberId(-1L);
+            order.setMemberName("游客");
+            order.setMemberPhone(StringUtils.NULL_STR);
+            order.setOpenId(StringUtils.NULL_STR);
+        }
         return this;
     }
 
