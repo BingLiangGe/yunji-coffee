@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -21,7 +23,7 @@ public class TransferBO {
     @ApiModelProperty("收款人识别号")
     private String payeeSign;
     @ApiModelProperty("转账金额")
-    private Long transferAmount;
+    private BigDecimal transferAmount;
     @ApiModelProperty("转账数量")
     private Integer transferNums;
     @ApiModelProperty("转账备注")

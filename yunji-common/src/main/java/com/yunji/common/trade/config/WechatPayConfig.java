@@ -4,6 +4,8 @@ package com.yunji.common.trade.config;
 import com.wechat.pay.contrib.apache.httpclient.util.PemUtil;
 import com.wechat.pay.java.core.RSAAutoCertificateConfig;
 
+import com.wechat.pay.java.core.http.HttpHeaders;
+import com.wechat.pay.java.core.http.MediaType;
 import com.yunji.common.trade.constant.PayCode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -16,7 +18,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 @Component
 public class WechatPayConfig {
 
-    @Value("${wechat.member.appid:wxee778910359d3e4b}")
+    @Value("${wechat.member.appid:wxed1a97fef55297a3}")
     public String appid;
     @Value("${wechat.callback.payable:xxx}")
     public String noticeURLPayable;
@@ -46,6 +48,14 @@ public class WechatPayConfig {
         sign.initSign(merchantPrivateKey);
         sign.update(message);
         return Base64.getEncoder().encodeToString(sign.sign());
+    }
+
+    public HttpHeaders initHeaders(){
+        HttpHeaders headers = new HttpHeaders();
+        headers.addHeader("Accept", MediaType.APPLICATION_JSON.getValue());
+        headers.addHeader("Content-Type", MediaType.APPLICATION_JSON.getValue());
+        headers.addHeader("Wechatpay-Serial",initConfig().createEncryptor().getWechatpaySerial());
+        return headers;
     }
 
 }

@@ -395,150 +395,17 @@ public class WechatPayable implements PayableHandler {
         }
     }
 
-    /**------------------------------------- 关闭交易 -------------------------------------**/
-
-    /**
-     * @Title closeTrade
-     * @Desc 关闭微信交易信息
-     * @Date 2024-04-12 10:02:33
-     * @Param outTradeNo 订单流水号
-     */
-//    public void closeTrade(String outTradeNo) throws IOException {
-//        logs.info("【关闭交易】交易流水号{}", outTradeNo);
-//        String url = StringUtils.format(WECHAT_TRADE_CLOSED, outTradeNo);
-//
-//        ObjectMapper mapper = new ObjectMapper();
-//        ObjectNode node = mapper.createObjectNode();
-//        node.put(WECHAT_HEAD_MCH_ID, MCH_ID);
-//        logs.info("【关闭交易】关闭信息:{}", node);
-//        CloseableHttpResponse response = sendRequest(url, mapper, node);
-//
-//        logs.info("【关闭交易】状态码:{}", response.getStatusLine().getStatusCode());
-//    }
-
-    /**------------------------------------- 转账交易 -------------------------------------**/
-
-    /**
-     * @param param 微信参数信息
-     * @return WechatPayout
-     * @Title payoutTrade
-     * @Desc 转账交易
-     * @Date 2024-04-22 17:28:37.195
-     */
     @Override
-    public Map<String, String> payoutTrade(PayableBO param) {
-        logs.info("【微信转账】参数信息:{}", param);
-
-        RequestDO request = new RequestDO();
-        request.setChannel(PayMode.WECHAT.getCode());
-        request.setRequestType(RemoteTypes.WECHAT_TRADE_PAYOUT.getCode());
-        request.setRequestUrl(WECHAT_TRADE_PAYOUT);
-        request.setTradeCode(param.getTradeCode());
-
-        ObjectMapper mapper = new ObjectMapper();
-        ObjectNode node = mapper.createObjectNode();
-        node.put(WECHAT_HEAD_APP_ID, memberAppid)                    // 商户appid
-                .put(WECHAT_HEAD_NOTIFY, noticeURLPayout)            // 通知地址 异步接收微信支付结果通知的回调地址
-                .put("out_batch_no", param.getTradeCode())        // 商家批次单号 商户系统内部的商家批次单号
-                .put("batch_name", param.getTradeCode())        // 批次名称 该笔批量转账的名称
-                .put("batch_remark", param.getTradeCode())        // 批次名称 该笔批量转账的名称
-                .put("total_amount", param.getAmount())        // 转账总金额 转账金额单位为"分"
-                .put("total_num", 1);
-
-
-        ArrayNode array = node.putArray("transfer_detail_list");    // 转账明细列表 最多一千笔
-        ObjectNode detail = array.addObject();
-        detail.put("out_detail_no", param.getTradeCode())            // 商家明细单号
-                .put("transfer_amount", param.getAmount())            // 转账金额 转账金额单位为“分”
-                .put("transfer_remark", param.getTradeContent())        // 转账备注 单条转账备注(微信用户会收到该备注) 最多允许32个字符
-                .put("openid", param.getOpenId());                    // 收款用户openid
-
-        request.setRequestParam(String.valueOf(node));
-        logs.info("【微信转账】转账信息{}", node);
-
-        try (CloseableHttpResponse response = sendRequest(WECHAT_TRADE_PAYOUT, mapper, node)) {
-            String result = EntityUtils.toString(response.getEntity());
-            request.setResponseContent(result);
-            request.setStatus(ResultTypes.SUCCESS.getCode());
-
-            logs.info("【微信转账】转账响应:{}", result);
-            param.setResult(result);
-
-            JsonNode json = mapper.readTree(result);
-
-            Map<String, String> payout = new HashMap<>();
-            payout.put("tradeCode", json.get("out_batch_no").textValue());
-            payout.put("payCode", json.get("batch_id").textValue());
-            payout.put("createTime", json.get("create_time").textValue());
-            return payout;
-        } catch (Exception e) {
-            logs.error("【微信转账】转账处理失败", e);
-        } finally {
-            requestService.createRequest(request);
-        }
+    public Map<String, String> payoutTrade(PayableBO param) throws Exception {
         return Collections.emptyMap();
     }
 
-    /**
-     * ------------------------------------- 查询购买 -------------------------------------
-     **/
-
-    public void searchTrade(String tradeCode) throws NoSuchAlgorithmException, SignatureException, InvalidKeyException, IOException {
-        String timestamp = System.currentTimeMillis() + "";
-        String nonce = RandomUtils.randomString(32);
-        String packageStr = "out_trade_no=" + tradeCode;
-        String ciphertext = buildSign(timestamp, nonce, packageStr);
-        logs.info("【微信查询交易】查询签名信息:{}", ciphertext);
-        String url = StringUtils.format(WECHAT_SEARCH_PAYABLE, tradeCode, MCH_ID);
-        CloseableHttpClient client = buildHTTPClient();
-
-        HttpGet http = new HttpGet(url);
-        http.setHeader(HTTP_HEAD_ACCEPT, HTTP_PARAM_JSON);
-
-        try (CloseableHttpResponse response = client.execute(http)) {
-            String result = EntityUtils.toString(response.getEntity());
-            logs.info("【微信查询交易】响应结果：{}", result);
-        } catch (Exception e) {
-            logs.error("【微信查询交易】查询失败", e);
-        }
-    }
-
-    /**
-     * ------------------------------------- 查询退款 -------------------------------------
-     **/
-
-    public void searchRefund(String tradeCode) throws NoSuchAlgorithmException, SignatureException, InvalidKeyException {
-        String timestamp = System.currentTimeMillis() + "";
-        String nonce = RandomUtils.randomString(32);
-        String packageStr = "out_refund_no=" + tradeCode;
-        String ciphertext = buildSign(timestamp, nonce, packageStr);
-        logs.info("【微信查询退款】查询签名信息:{}", ciphertext);
-        String url = StringUtils.format(WECHAT_SEARCH_REFUND, tradeCode);
-        CloseableHttpClient client = buildHTTPClient();
-        HttpGet http = new HttpGet(url);
-        http.setHeader(HTTP_HEAD_ACCEPT, HTTP_PARAM_JSON);
-
-        try (CloseableHttpResponse response = client.execute(http)) {
-            String result = EntityUtils.toString(response.getEntity());
-            logs.info("【微信查询退款】响应结果：{}", result);
-            JSONObject json = JSONObject.parse(result);
-            logs.info("【微信查询退款】查询结果-{}", json);
-            Assert.isTrue(BeanUtils.isNotNull(json), "解析失败");
-            String wechatState = json.getString("refund_status");
-            String wechatContent = PayState.get(wechatState);
-            logs.info("【微信查询退款】回调状态{}:{}", wechatState, wechatContent);
-            Assert.isTrue(PayState.SUCCESS.getCode().equals(wechatState), "微信退款回调结果失败");
-        } catch (Exception e) {
-            logs.error("【微信查询退款】查询失败", e);
-        }
-    }
-
-    /**
-     * ------------------------------------- 查询转账 -------------------------------------
-     **/
-
-    public void searchPayout(String tradeCode) {
+    @Override
+    public void searchPayout(String tradeCode) throws Exception {
 
     }
+
+    /**------------------------------------- 关闭交易 -------------------------------------**/
+
 }
 
