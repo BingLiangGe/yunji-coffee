@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -15,9 +17,9 @@ public class RefundBO {
     @ApiModelProperty("退款单号")
     private String refundNo;
     @ApiModelProperty("交易总金额")
-    private Integer amount;
+    private BigDecimal amount;
     @ApiModelProperty("退款金额")
-    private Integer refundAmount;
+    private BigDecimal refundAmount;
     @ApiModelProperty("退款备注")
     private String refundRemark;
 

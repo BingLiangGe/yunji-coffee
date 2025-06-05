@@ -1,6 +1,9 @@
 package com.yunji.common.trade.service;
 
 import com.google.common.collect.Lists;
+import com.google.gson.Gson;
+import com.wechat.pay.java.core.RSAAutoCertificateConfig;
+import com.wechat.pay.java.core.http.*;
 import com.wechat.pay.java.service.payments.jsapi.JsapiService;
 import com.wechat.pay.java.service.payments.jsapi.model.Payer;
 import com.wechat.pay.java.service.payments.jsapi.model.PrepayResponse;
@@ -10,11 +13,11 @@ import com.wechat.pay.java.service.payments.nativepay.model.PrepayRequest;
 import com.wechat.pay.java.service.refund.RefundService;
 import com.wechat.pay.java.service.refund.model.AmountReq;
 import com.wechat.pay.java.service.refund.model.CreateRequest;
-import com.wechat.pay.java.service.transferbatch.TransferBatchService;
-import com.wechat.pay.java.service.transferbatch.model.InitiateBatchTransferRequest;
-import com.wechat.pay.java.service.transferbatch.model.TransferDetailInput;
 import com.yunji.common.trade.constant.PayCode;
 import com.yunji.common.exception.ServiceException;
+import com.yunji.common.trade.entity.request.WechatTransferRequest;
+import com.yunji.common.trade.entity.response.WechatTransferEntity;
+import com.yunji.common.trade.entity.request.WechatTransferInfo;
 import com.yunji.common.trade.factory.TradePaymentsFactory;
 import com.yunji.common.trade.entity.bo.PayBO;
 import com.yunji.common.trade.entity.bo.QrCodePayBO;
@@ -43,7 +46,11 @@ public class WechatPaymentService implements IPaymentEngine {
 
     private final String CNY = "CNY";
 
-    private final String TransferSceneId = "1000";
+    private final String TransferSceneId = "1005";
+
+    private final String OCCUPATION = "岗位名称";
+
+    private final String REMUNERATION = "报酬说明";
 
     @Override
     public PayDTO pay(PayBO payBO) {
@@ -61,7 +68,7 @@ public class WechatPaymentService implements IPaymentEngine {
         PayDTO dto = new PayDTO();
         try {
             response = service.prepay(request);
-            log.info("微信支付响应：{}", JsonUtil.toJsonString(response));
+            log.info("WechatPaymentService Pay PrepayResponse：{}", JsonUtil.toJsonString(response));
             String prepayId = response.getPrepayId();
             String timestamp = System.currentTimeMillis() + "";
             String nonce = RandomUtils.randomString(32);
@@ -83,12 +90,13 @@ public class WechatPaymentService implements IPaymentEngine {
         NativePayService service = new NativePayService.Builder().config(config.initConfig()).build();
         PrepayRequest request = new PrepayRequest();
         Amount amount = new Amount();
-        amount.setTotal(bo.getAmount());
+        amount.setTotal(bo.getAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).intValue());
         request.setOutTradeNo(bo.getTradeNo());
         request.setAppid(config.appid);
         request.setMchid(PayCode.MCH_ID);
         request.setDescription(bo.getProductName());
         request.setNotifyUrl(config.noticeURLPayable);
+        request.setAmount(amount);
         String codeUrl = "";
         try {
             com.wechat.pay.java.service.payments.nativepay.model.PrepayResponse response = service.prepay(request);
@@ -101,27 +109,32 @@ public class WechatPaymentService implements IPaymentEngine {
 
     @Override
     public boolean transfer(TransferBO bo) {
-        TransferBatchService service = new TransferBatchService.Builder().config(config.initConfig()).build();
-        InitiateBatchTransferRequest request = new InitiateBatchTransferRequest();
-        TransferDetailInput input = new TransferDetailInput();
-        input.setOpenid(bo.getPayeeSign());
-        input.setTransferAmount(bo.getTransferAmount());
-        input.setUserName(bo.getPayee());
-        input.setTransferRemark(bo.getTransferRemark());
-        input.setOutDetailNo(bo.getTransferNO());
-        request.setTransferDetailList(Lists.newArrayList(input));
+        RSAAutoCertificateConfig transferConfig = config.initConfig();
+        String encryptName = transferConfig.createEncryptor().encrypt(bo.getPayee());
+        WechatTransferRequest request = new WechatTransferRequest();
+        request.setUserName(encryptName);
         request.setAppid(config.appid);
-        request.setOutBatchNo(bo.getTransferNO());
+        request.setOpenid(bo.getPayeeSign());
+        request.setTransferAmount(bo.getTransferAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).intValue());
+        request.setTransferRemark(bo.getTransferRemark());
+        request.setOutBillNo(bo.getTransferNO());
         request.setTransferSceneId(TransferSceneId);
-        request.setBatchName(bo.getTransferRemark());
-        request.setBatchRemark(bo.getTransferRemark());
-        request.setTotalAmount(bo.getTransferAmount());
-        request.setTotalNum(bo.getTransferNums());
-        try {
-            service.initiateBatchTransfer(request);
-        } catch (Exception e) {
-            throw new ServiceException(e.getMessage());
-        }
+        WechatTransferInfo info = new WechatTransferInfo();
+        info.setInfoType(OCCUPATION);
+        info.setInfoContent(bo.getTransferRemark());
+        WechatTransferInfo info2 = new WechatTransferInfo();
+        info2.setInfoType(REMUNERATION);
+        info2.setInfoContent(bo.getTransferRemark());
+        request.setTransferSceneReportInfos(Lists.newArrayList(info,info2));
+        HttpRequest httpRequest = new HttpRequest.Builder()
+                .httpMethod(HttpMethod.POST)
+                .url(PayCode.WECHAT_TRADE_PAYOUT)
+                .headers(config.initHeaders())
+                .body(createRequestBody(request))
+                .build();
+        AbstractHttpClient client = new DefaultHttpClientBuilder().config(transferConfig).build();
+        HttpResponse<WechatTransferEntity> httpResponse = client.execute(httpRequest, WechatTransferEntity.class);
+        log.info("WxTransfer response:{}",JsonUtil.toJsonString(httpResponse.getServiceResponse()));
         return true;
     }
 
@@ -129,8 +142,8 @@ public class WechatPaymentService implements IPaymentEngine {
     public boolean refund(RefundBO bo) {
         com.wechat.pay.java.service.refund.RefundService service = new RefundService.Builder().config(config.initConfig()).build();
         AmountReq amount = new AmountReq();
-        amount.setTotal(bo.getAmount().longValue());
-        amount.setRefund(bo.getRefundAmount().longValue());
+        amount.setTotal(bo.getAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).longValue());
+        amount.setRefund(bo.getAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).longValue());
         amount.setCurrency(CNY);
         CreateRequest request = new CreateRequest();
         request.setAmount(amount);
@@ -144,4 +157,33 @@ public class WechatPaymentService implements IPaymentEngine {
         }
         return true;
     }
+
+
+    private static RequestBody createRequestBody(Object request) {
+        return new JsonRequestBody.Builder().body(new Gson().toJson(request)).build();
+    }
+
+
+//        老版本微信转账
+//        TransferBatchService service = new TransferBatchService.Builder().config(config.initConfig()).build();
+//        InitiateBatchTransferRequest request = new InitiateBatchTransferRequest();
+//        TransferDetailInput input = new TransferDetailInput();
+//        input.setOpenid(bo.getPayeeSign());
+//        input.setTransferAmount(bo.getTransferAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).longValue());
+//        input.setUserName(bo.getPayee());
+//        input.setTransferRemark(bo.getTransferRemark());
+//        input.setOutDetailNo(bo.getTransferNO());
+//        request.setTransferDetailList(Lists.newArrayList(input));
+//        request.setAppid(config.appid);
+//        request.setOutBatchNo(bo.getTransferNO());
+//        request.setTransferSceneId(TransferSceneId);
+//        request.setBatchName(bo.getTransferRemark());
+//        request.setBatchRemark(bo.getTransferRemark());
+//        request.setTotalAmount(bo.getTransferAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).longValue());
+//        request.setTotalNum(bo.getTransferNums());
+//        try {
+//            service.initiateBatchTransfer(request);
+//        } catch (Exception e) {
+//            throw new ServiceException(e.getMessage());
+//        }
 }

@@ -23,13 +23,13 @@ import javax.annotation.Resource;
  */
 @Api(tags = "三方回调-支付宝回调")
 @RestController
-@RequestMapping("/gateway/alipay")
+@RequestMapping("/gateway/callback")
 public class AliPayController extends BaseController {
     @Resource
     private AlipayBusiness business;
 
     @ApiOperation("用户转账支付宝回调")
-    @PostMapping("/payout/callback")
+    @PostMapping("/payout")
     public String payout() {
         return business.payout();
     }

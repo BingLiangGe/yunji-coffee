@@ -31,7 +31,7 @@ public final class PayCode {
     public static final String WECHAT_TRADE_CLOSED = "https://api.mch.weixin.qq.com/v3/pay/transactions/out-trade-no/{}/close";
 
     // 微信转账地址
-    public static final String WECHAT_TRADE_PAYOUT = "https://api.mch.weixin.qq.com/v3/transfer/batches";
+    public static final String WECHAT_TRADE_PAYOUT = "https://api.mch.weixin.qq.com/v3/fund-app/mch-transfer/transfer-bills";
 
     /**
      * ------------------------------------------ 微信查询地址 ------------------------------------------
