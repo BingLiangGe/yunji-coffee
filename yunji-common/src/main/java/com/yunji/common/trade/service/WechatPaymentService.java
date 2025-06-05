@@ -15,6 +15,7 @@ import com.wechat.pay.java.service.refund.model.AmountReq;
 import com.wechat.pay.java.service.refund.model.CreateRequest;
 import com.yunji.common.trade.constant.PayCode;
 import com.yunji.common.exception.ServiceException;
+import com.yunji.common.trade.entity.request.ApiCallbackRequest;
 import com.yunji.common.trade.entity.request.WechatTransferRequest;
 import com.yunji.common.trade.entity.response.WechatTransferEntity;
 import com.yunji.common.trade.entity.request.WechatTransferInfo;
@@ -29,6 +30,7 @@ import com.yunji.common.utils.RandomUtils;
 
 import com.yunji.common.trade.config.WechatPayConfig;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -39,18 +41,20 @@ import java.math.BigDecimal;
 @Service(TradePaymentsFactory.WECHAT)
 public class WechatPaymentService implements IPaymentEngine {
 
-    @Resource
-    private WechatPayConfig config;
+    private static WechatPayConfig config;
 
-    private final String RSA = "RSA";
+    @Autowired
+    protected void setConfig(WechatPayConfig config) {WechatPaymentService.config = config;}
 
-    private final String CNY = "CNY";
+    private static final String RSA = "RSA";
 
-    private final String TransferSceneId = "1005";
+    private static final String CNY = "CNY";
 
-    private final String OCCUPATION = "岗位名称";
+    private static final String TRANSFER_SCENE_ID = "1005";
 
-    private final String REMUNERATION = "报酬说明";
+    private static final String OCCUPATION = "岗位名称";
+
+    private static final String REMUNERATION = "报酬说明";
 
     @Override
     public PayDTO pay(PayBO payBO) {
@@ -118,7 +122,7 @@ public class WechatPaymentService implements IPaymentEngine {
         request.setTransferAmount(bo.getTransferAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).intValue());
         request.setTransferRemark(bo.getTransferRemark());
         request.setOutBillNo(bo.getTransferNO());
-        request.setTransferSceneId(TransferSceneId);
+        request.setTransferSceneId(TRANSFER_SCENE_ID);
         WechatTransferInfo info = new WechatTransferInfo();
         info.setInfoType(OCCUPATION);
         info.setInfoContent(bo.getTransferRemark());
@@ -156,6 +160,21 @@ public class WechatPaymentService implements IPaymentEngine {
             throw new ServiceException(e.getMessage());
         }
         return true;
+    }
+
+    @Override
+    public boolean payCallback(ApiCallbackRequest request) {
+        return false;
+    }
+
+    @Override
+    public boolean transferCallback(ApiCallbackRequest request) {
+        return false;
+    }
+
+    @Override
+    public boolean refundCallback(ApiCallbackRequest request) {
+        return false;
     }
 
 
