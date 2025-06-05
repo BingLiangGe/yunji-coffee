@@ -15,9 +15,14 @@ public class AlibabaPayConfig {
 
     @Value("${yunji.profile:xxx}")
     private  String profile;
-
     @Value("${alipay.apply.privateKey:xxx}")
     private  String privateKey;
+    @Value("${alipay.callback.payable:xxx}")
+    public String noticeURLPayable;
+    @Value("${alipay.callback.refund:xxx}")
+    public String noticeURLRefund;
+    @Value("${alipay.callback.transfer:xxx}")
+    public String noticeURLTransfer;
 
     private final String KEY_CRT = "/alipay/appCertPublicKey.crt";
     private final String CERT_CRT =  "/alipay/alipayRootCert.crt";

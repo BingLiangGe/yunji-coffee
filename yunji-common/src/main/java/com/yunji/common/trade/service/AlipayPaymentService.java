@@ -14,7 +14,6 @@ import com.alipay.api.request.AlipayTradeRefundRequest;
 import com.alipay.api.response.AlipayFundTransUniTransferResponse;
 import com.alipay.api.response.AlipayTradePrecreateResponse;
 import com.alipay.api.response.AlipayTradeRefundResponse;
-import com.yunji.common.constant.Constants;
 import com.yunji.common.constant.HTTPStatus;
 import com.yunji.common.exception.ServiceException;
 
@@ -78,7 +77,7 @@ public class AlipayPaymentService implements IPaymentEngine {
         model.setSubject(bo.getProductName());
         model.setProductCode(QR_CODE_OFFLINE);
         request.setBizModel(model);
-        request.setNotifyUrl("");
+        request.setNotifyUrl(config.noticeURLPayable);
             response = alipayClient.certificateExecute(request);
         } catch (AlipayApiException e) {
             log.error("");
@@ -105,6 +104,7 @@ public class AlipayPaymentService implements IPaymentEngine {
             payeeInfo.setName(bo.getPayee());
             model.setPayeeInfo(payeeInfo);
             request.setBizModel(model);
+            request.setNotifyUrl(config.noticeURLTransfer);
             response = alipayClient.certificateExecute(request);
             log.info("支付宝转账信息 :{}",response.getSubMsg());
         } catch (AlipayApiException e) {
@@ -123,6 +123,7 @@ public class AlipayPaymentService implements IPaymentEngine {
         model.setRefundAmount(bo.getRefundAmount().toString());
         model.setRefundReason(bo.getRefundRemark());
         request.setBizModel(model);
+        request.setNotifyUrl(config.noticeURLRefund);
         AlipayTradeRefundResponse reponse = alipayClient.certificateExecute(request);
         } catch (AlipayApiException e) {
             throw new ServiceException(e.getMessage());

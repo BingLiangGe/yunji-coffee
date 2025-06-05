@@ -68,7 +68,8 @@ public class WechatFilter implements Filter {
             "/gateway/container/getContainerType," +
             "/gateway/text/privacyText," +
             "/gateway/order/syncHistoryOrder" +
-            "/gateway/terminal";
+            "/gateway/terminal" +
+            "/callback";
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
