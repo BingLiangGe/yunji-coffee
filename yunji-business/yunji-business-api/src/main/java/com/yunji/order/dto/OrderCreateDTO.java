@@ -25,6 +25,9 @@ public class OrderCreateDTO {
     @ApiModelProperty(hidden = true)
     private Integer orderSource;
 
+    @ApiModelProperty(hidden = true)
+    private boolean qrcodePay;
+
     @Valid
     private List<OrderDetailDTO> orderDetails;
 

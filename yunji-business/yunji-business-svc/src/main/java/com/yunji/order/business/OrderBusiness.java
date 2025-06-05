@@ -14,7 +14,6 @@ import com.yunji.common.base.BaseBusiness;
 import com.yunji.common.cache.LockUtil;
 import com.yunji.common.constant.HTTPStatus;
 import com.yunji.common.constant.LockCacheConstant;
-import com.yunji.common.trade.enums.PayMode;
 import com.yunji.common.enums.business.TradeTypes;
 import com.yunji.common.event.notice.SellProductNoticeEvent;
 import com.yunji.common.exception.ServiceException;
@@ -22,6 +21,9 @@ import com.yunji.common.model.cache.CabinetCacheDTO;
 import com.yunji.common.model.cache.ProductAgentCacheDTO;
 import com.yunji.common.model.cache.ProductBelongCacheDTO;
 import com.yunji.common.model.cache.ProductCacheDTO;
+import com.yunji.common.trade.entity.bo.QrCodePayBO;
+import com.yunji.common.trade.enums.PayMode;
+import com.yunji.common.trade.factory.TradePaymentsFactory;
 import com.yunji.common.utils.DecimalUtils;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.Pair;
@@ -57,6 +59,7 @@ import com.yunji.order.emuns.*;
 import com.yunji.order.service.OrderScaleService;
 import com.yunji.order.service.OrderService;
 import com.yunji.order.service.RefundService;
+import com.yunji.order.vo.CreateOrderVO;
 import com.yunji.order.vo.OrderDetailVO;
 import com.yunji.order.vo.OrderVO;
 import com.yunji.order.wechat.WechatCallbackDTO;
@@ -103,7 +106,7 @@ public class OrderBusiness extends BaseBusiness {
     @Resource
     private CouponService couponService;
 
-    public Long createOrder(OrderCreateDTO dto) {
+    public CreateOrderVO createOrder(OrderCreateDTO dto) {
         logs.info("【商品订单】购买信息：{}", dto);
         CabinetCacheDTO cabinet = CabinetCache.getCabinet(cabinetService.getImeiByQrcode(dto.getQrcode()));
         ExistsOrderBO build = ExistsOrderBO.builder().
@@ -130,7 +133,14 @@ public class OrderBusiness extends BaseBusiness {
                 .orElseThrow(() -> new ServiceException("购买数量为null或0")));
         logs.info("【商品订单】订单信息：{}", order);
         OrderStateMachine.statusChange(new OrderCreateCommandDTO(order, orderDetailList, OrderStatusEnum.WAIT_PAYING, dto.getCouponId()));
-        return order.getOrderId();
+        CreateOrderVO createOrderVO = new CreateOrderVO(order.getOrderId(), order.getOrderCode());
+        if (dto.isQrcodePay()) {
+            QrCodePayBO qrCodePayBO = new QrCodePayBO(order.getActualAmount(),
+                    orderDetailList.stream().map(OrderDetailDO::getProductName).collect(Collectors.joining(",")), order.getOrderCode());
+            createOrderVO.setAlipayQrcode(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).qrcodePay(qrCodePayBO));
+            createOrderVO.setWechatQrcode(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).qrcodePay(qrCodePayBO));
+        }
+        return createOrderVO;
     }
 
     public WechatTrade pay(Long orderId) {

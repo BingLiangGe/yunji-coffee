@@ -1,50 +1,20 @@
 package com.yunji.app.order;
 
 
-import com.alipay.api.AlipayApiException;
-import com.alipay.api.AlipayClient;
-import com.alipay.api.DefaultAlipayClient;
-import com.alipay.api.domain.*;
-import com.alipay.api.request.AlipayFundTransUniTransferRequest;
-import com.alipay.api.request.AlipayTradeAppPayRequest;
-import com.alipay.api.request.AlipayTradePrecreateRequest;
-import com.alipay.api.request.AlipayTradeRefundRequest;
-import com.alipay.api.response.AlipayFundTransUniTransferResponse;
-import com.alipay.api.response.AlipayTradeAppPayResponse;
-import com.alipay.api.response.AlipayTradePrecreateResponse;
-import com.alipay.api.response.AlipayTradeRefundResponse;
-import com.wechat.pay.java.core.RSAAutoCertificateConfig;
-import com.wechat.pay.java.service.payments.jsapi.JsapiService;
-import com.wechat.pay.java.service.payments.jsapi.model.Payer;
-import com.wechat.pay.java.service.payments.nativepay.model.Amount;
-import com.wechat.pay.java.service.payments.nativepay.model.PrepayRequest;
-import com.wechat.pay.java.service.payments.nativepay.NativePayService;
-import com.wechat.pay.java.service.payments.nativepay.model.PrepayResponse;
-import com.wechat.pay.java.service.refund.RefundService;
-import com.wechat.pay.java.service.refund.model.AmountReq;
-import com.wechat.pay.java.service.refund.model.CreateRequest;
-import com.wechat.pay.java.service.refund.model.Refund;
 import com.yunji.common.base.BaseController;
 import com.yunji.common.base.response.Response;
 import com.yunji.common.base.response.ResponseHelper;
 import com.yunji.common.event.EventConstant;
 import com.yunji.common.event.RedissonEventBus;
 import com.yunji.common.event.entity.RedissonEvent;
-import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.coupon.bo.OrderAmtBO;
 import com.yunji.coupon.dto.OrderAndCouponDTO;
 import com.yunji.coupon.vo.CouponVO;
 import com.yunji.order.bo.ListOrderMemberBO;
-import com.yunji.common.trade.entity.bo.PayBO;
-import com.yunji.common.trade.entity.bo.QrCodePayBO;
 import com.yunji.order.business.OrderBusiness;
-import com.yunji.order.business.remote.AlibabaPayable;
-import com.yunji.order.business.remote.WechatPayable;
 import com.yunji.order.command.order.OrderStateMachine;
 import com.yunji.order.context.convert.OrderConvert;
-import com.yunji.common.trade.service.IPaymentEngine;
-import com.yunji.common.trade.constant.PayCode;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
 import com.yunji.order.dto.OrderCreateDTO;
@@ -54,6 +24,7 @@ import com.yunji.order.emuns.OrderCancelTypeEnum;
 import com.yunji.order.emuns.OrderSourceEnum;
 import com.yunji.order.emuns.OrderStatusEnum;
 import com.yunji.order.service.OrderService;
+import com.yunji.order.vo.CreateOrderVO;
 import com.yunji.order.vo.OrderVO;
 import com.yunji.order.wechat.WechatCallbackDTO;
 import com.yunji.order.wechat.WechatTrade;
@@ -65,12 +36,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.util.List;
-
-import static com.yunji.common.trade.constant.PayCode.WECHAT_PRIVATE_KEY;
-import static java.nio.charset.StandardCharsets.UTF_8;
 
 
 /**
@@ -133,7 +99,8 @@ public class AppOrderController extends BaseController {
     @PostMapping(value = "/createOrder")
     public Response<Long> createOrder(@Valid @RequestBody OrderCreateDTO dto) {
         dto.setOrderSource(OrderSourceEnum.APP.getCode());
-        return ResponseHelper.success(orderBusiness.createOrder(dto));
+        CreateOrderVO order = orderBusiness.createOrder(dto);
+        return ResponseHelper.success(order.getOrderId());
     }
 
     @ApiOperation("订单支付")

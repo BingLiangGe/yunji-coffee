@@ -13,6 +13,7 @@ import com.yunji.common.trade.factory.TradePaymentsFactory;
 import com.yunji.order.business.OrderBusiness;
 import com.yunji.order.dto.OrderCreateDTO;
 import com.yunji.order.emuns.OrderSourceEnum;
+import com.yunji.order.vo.CreateOrderVO;
 import com.yunji.product.business.ProductBusiness;
 import com.yunji.product.domain.ProductOptionDO;
 import io.swagger.annotations.Api;
@@ -56,7 +57,7 @@ public class TerminalController {
 
     @ApiOperation("设备端下单")
     @PostMapping(value = "/createOrder")
-    public Response<Long> createOrder(@Valid @RequestBody OrderCreateDTO dto) {
+    public Response<CreateOrderVO> createOrder(@Valid @RequestBody OrderCreateDTO dto) {
         dto.setOrderSource(OrderSourceEnum.TERMINAL.getCode());
         return ResponseHelper.success(orderBusiness.createOrder(dto));
     }
