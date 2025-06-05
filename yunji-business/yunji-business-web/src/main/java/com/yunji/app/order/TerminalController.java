@@ -6,6 +6,9 @@ import com.yunji.common.base.response.Response;
 import com.yunji.common.base.response.ResponseHelper;
 import com.yunji.order.business.OrderBusiness;
 import com.yunji.order.dto.OrderCreateDTO;
+import com.yunji.order.emuns.OrderSourceEnum;
+import com.yunji.product.business.ProductBusiness;
+import com.yunji.product.domain.ProductOptionDO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 /**
  * @author : peter-zhu
@@ -26,7 +30,8 @@ import javax.validation.Valid;
 public class TerminalController {
     @Resource
     private CabinetBusiness cabinetBusiness;
-
+    @Resource
+    private ProductBusiness productBusiness;
     @Resource
     private OrderBusiness orderBusiness;
 
@@ -35,17 +40,17 @@ public class TerminalController {
     public Response<ContainerProductVO> listContainerProduct(@PathVariable("qrCode") String qrCode) {
         return ResponseHelper.success(cabinetBusiness.getContainerProductByQr(qrCode));
     }
-//
-//    @ApiOperation("某个商品获取口味选择")
-//    @GetMapping("/listContainerProduct/{qrCode}")
-//    public Response<ContainerProductVO> listContainerProduct(@PathVariable("qrCode") String qrCode) {
-//        return ResponseHelper.success(cabinetBusiness.getContainerProductByQr(qrCode));
-//    }
+
+    @ApiOperation("根据某个商品获取口味列表")
+    @GetMapping("/getProductOption/{productId}")
+    public Response<List<ProductOptionDO>> getProductOption(@PathVariable("productId") Long productId) {
+        return ResponseHelper.success(productBusiness.getProductOption(productId));
+    }
 
     @ApiOperation("设备端下单")
     @PostMapping(value = "/createOrder")
     public Response<Long> createOrder(@Valid @RequestBody OrderCreateDTO dto) {
-        dto.setOrderSource(null);
+        dto.setOrderSource(OrderSourceEnum.TERMINAL.getCode());
         return ResponseHelper.success(orderBusiness.createOrder(dto));
     }
 
