@@ -6,6 +6,7 @@ import com.yunji.common.model.cache.ProductCacheDTO;
 import com.yunji.product.bo.ProductListQueryBO;
 import com.yunji.product.bo.ProductSelectQueryBO;
 import com.yunji.product.domain.ProductDO;
+import com.yunji.product.domain.ProductOptionDO;
 import com.yunji.product.vo.ProductVO;
 
 import java.util.List;
@@ -92,4 +93,6 @@ public interface IProductService {
     Pair<String, String> getProductNameAndPics(Long productId);
 
     ProductCacheDTO getCacheById(Long productId);
+
+    List<ProductOptionDO> listProductOption(Long productId);
 }

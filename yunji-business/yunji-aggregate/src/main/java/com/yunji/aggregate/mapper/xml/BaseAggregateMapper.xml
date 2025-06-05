@@ -385,7 +385,7 @@
         GROUP BY member_id) m1 ON mem.id = m1.member_id
         LEFT JOIN (select count(*) as cancel_count, member_id
         from t_order
-        where order_status = 7
+        where order_status = -1
         GROUP BY member_id) m3 ON mem.id = m3.member_id
         <where>
             <if test="id != null">AND id = #{id}</if>

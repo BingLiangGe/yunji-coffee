@@ -3,18 +3,25 @@ package com.yunji.product.service.impl;
 import cn.hutool.core.lang.Pair;
 import com.yunji.common.model.cache.ProductBelongCacheDTO;
 import com.yunji.common.model.cache.ProductCacheDTO;
+import com.yunji.common.utils.ConvertDataUtil;
 import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.product.bo.ProductListQueryBO;
 import com.yunji.product.bo.ProductSelectQueryBO;
 import com.yunji.product.dao.IProductDao;
+import com.yunji.product.dao.IProductOptionAttrDao;
+import com.yunji.product.dao.IProductOptionDao;
 import com.yunji.product.domain.ProductDO;
+import com.yunji.product.domain.ProductOptionAttrDO;
+import com.yunji.product.domain.ProductOptionDO;
 import com.yunji.product.service.IProductService;
 import com.yunji.product.vo.ProductVO;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -37,6 +44,12 @@ public class ProductServiceImpl implements IProductService {
 
     @Resource
     private IProductDao productDao;
+
+    @Resource
+    private IProductOptionAttrDao productOptionAttrDao;
+
+    @Resource
+    private IProductOptionDao productOptionDao;
 
     @Override
     public List<ProductDO> searchProductPrice(ProductListQueryBO bo) {
@@ -144,12 +157,24 @@ public class ProductServiceImpl implements IProductService {
     @Override
     public ProductCacheDTO getCacheById(Long productId) {
         ProductDO byId = productDao.getById(productId);
-        if(byId!=null){
+        if (byId != null) {
             ProductCacheDTO cache = new ProductCacheDTO();
             BeanUtils.clone(byId, cache);
             return cache;
         }
         return null;
+    }
+
+    @Override
+    public List<ProductOptionDO> listProductOption(Long productId) {
+        List<ProductOptionAttrDO> attrList = productOptionAttrDao.list();
+        Map<String, List<ProductOptionAttrDO>> map
+                = ConvertDataUtil.groupBy(attrList, ProductOptionAttrDO::getOptionCode);
+        List<ProductOptionDO> list = productOptionDao.list();
+        for (ProductOptionDO p : list) {
+            p.setAttrList(map.get(p.getOptionCode()));
+        }
+        return list;
     }
 
 }

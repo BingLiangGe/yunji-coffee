@@ -62,7 +62,7 @@ public interface IAnalysisSimpleMapper {
     @Select("SELECT IFNULL(COUNT(*),0) FROM t_order t  WHERE t.order_status = 2 AND DATE(t.create_time)=CURDATE()")
     Integer countOrderNums(HomeDataParam param);
 
-    @Select("select IFNULL(SUM(trade_amount),0) from t_trade where belong_id=#{belongId} AND DATE(create_time)=CURDATE()")
+    @Select("select IFNULL(SUM(trade_amount),0) from t_trade where trade_type not in ('11','14') and  belong_id=#{belongId} AND DATE(create_time)=CURDATE()")
     BigDecimal countOrderEarns(HomeDataParam param);
 
     /*-------------------------------------------库存统计------------------------------------------*/

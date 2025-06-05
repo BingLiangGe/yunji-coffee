@@ -139,9 +139,9 @@ public class OrderBusiness extends BaseBusiness {
         DeviceCommandEngine.validateOnline(order.getChipImei());
         boolean lock = LockUtil.tryLock(LockCacheConstant.ORDER_LOCK + orderId, 20, 60);
         List<OrderDetailDO> orderDetails = orderService.getOrderDetailsByOid(orderId);
-        OrderValidate.orderPayValidate(order.getChipImei(), orderDetails);
         try {
             if (lock) {
+                OrderValidate.orderPayValidate(order.getChipImei(), orderDetails);
                 BigDecimal tradeAmount = order.getActualAmount();
                 Long amount = WechatBusiness.multiply100(tradeAmount);
                 String openId = SystemContext.getUser().getOpenId();

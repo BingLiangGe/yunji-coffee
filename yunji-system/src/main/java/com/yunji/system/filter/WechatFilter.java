@@ -1,6 +1,7 @@
 package com.yunji.system.filter;
 
 import com.yunji.common.cache.RedisCache;
+import com.yunji.common.exception.ServiceException;
 import com.yunji.common.model.dto.LoginInfo;
 import com.yunji.common.utils.StringUtils;
 import com.yunji.common.utils.bean.BeanUtils;
@@ -11,14 +12,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
-import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import javax.annotation.Resource;
 import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
-import java.util.Collection;
 
 import static com.yunji.common.constant.Constants.LOGIN_USER_KEY;
 import static com.yunji.common.constant.Constants.STR_NULL;
@@ -68,7 +67,8 @@ public class WechatFilter implements Filter {
             "/gateway/container/createScanMsg," +
             "/gateway/container/getContainerType," +
             "/gateway/text/privacyText," +
-            "/gateway/order/syncHistoryOrder";
+            "/gateway/order/syncHistoryOrder" +
+            "/gateway/terminal";
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
@@ -89,13 +89,12 @@ public class WechatFilter implements Filter {
             return;
         }
         String token = getToken(httpRequest);
-        Assert.isTrue(BeanUtils.isNotNull(token), StringUtils.format("非法请求{}", uri));
+        ServiceException.throwException(StringUtils.isEmpty(token), StringUtils.format("非法请求{}", uri));
         Claims claims = Jwts.parser().setSigningKey(secret).parseClaimsJws(token).getBody();
         String uuid = (String) claims.get(LOGIN_USER_KEY);
-        Collection<String> keys = redis.keys("sys_*");
         //System.out.println("--------------------" + keys);
         logs.trace("【微信小程序请求】UUID:{}", uuid);
-        Assert.isTrue(redis.hasKey(uuid), "token失效");
+        ServiceException.throwException(!redis.hasKey(uuid), "token失效");
         LoginInfo info = redis.get(uuid);
         String userType = info.getUserType();
         logs.trace("【微信小程序请求】用户类型{}", userType);

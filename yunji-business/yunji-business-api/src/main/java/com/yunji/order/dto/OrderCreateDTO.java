@@ -1,5 +1,7 @@
 package com.yunji.order.dto;
 
+import com.yunji.product.domain.ProductOptionAttrDO;
+import com.yunji.product.domain.ProductOptionDO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -20,12 +22,12 @@ public class OrderCreateDTO {
     @ApiModelProperty(value = "优惠券ID")
     private Long couponId;
 
+    @ApiModelProperty(hidden = true)
+    private Integer orderSource;
+
     @Valid
     private List<OrderDetailDTO> orderDetails;
 
-    @ApiModelProperty(hidden = true)
-    private String orderSource;
-
-    @ApiModelProperty(value = "口味选择")
+    @ApiModelProperty(value = "口味数组(给optionAttrCode)")
     private List<String> customOptionList;
 }

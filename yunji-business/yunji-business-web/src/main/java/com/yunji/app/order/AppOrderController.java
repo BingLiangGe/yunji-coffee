@@ -51,6 +51,7 @@ import com.yunji.order.dto.OrderCreateDTO;
 import com.yunji.order.dto.OrderPageDTO;
 import com.yunji.order.dto.cmd.OrderPaidCommandDTO;
 import com.yunji.order.emuns.OrderCancelTypeEnum;
+import com.yunji.order.emuns.OrderSourceEnum;
 import com.yunji.order.emuns.OrderStatusEnum;
 import com.yunji.order.service.OrderService;
 import com.yunji.order.vo.OrderVO;
@@ -131,6 +132,7 @@ public class AppOrderController extends BaseController {
     @ApiOperation("订单下单")
     @PostMapping(value = "/createOrder")
     public Response<Long> createOrder(@Valid @RequestBody OrderCreateDTO dto) {
+        dto.setOrderSource(OrderSourceEnum.APP.getCode());
         return ResponseHelper.success(orderBusiness.createOrder(dto));
     }
 

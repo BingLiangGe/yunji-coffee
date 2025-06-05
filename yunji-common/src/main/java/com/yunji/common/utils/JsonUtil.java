@@ -36,8 +36,7 @@ import java.util.Map;
  * @author zhuzefeng
  *
  */
-public class
-JsonUtil {
+public class JsonUtil {
 
     private static final ObjectMapper objectMapper;
 

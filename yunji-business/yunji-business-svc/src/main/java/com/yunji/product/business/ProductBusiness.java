@@ -8,11 +8,10 @@ import com.yunji.base.service.AgentService;
 import com.yunji.base.service.BelongService;
 import com.yunji.cabinet.bo.*;
 import com.yunji.cabinet.device.DeviceCommandEngine;
+import com.yunji.cabinet.domain.CabinetTemplateCellDO;
 import com.yunji.cabinet.domain.ContainerCell;
 import com.yunji.cabinet.domain.ContainerDO;
-import com.yunji.cabinet.domain.CabinetTemplateCellDO;
 import com.yunji.cabinet.service.ICabinetCellService;
-import com.yunji.cabinet.service.ICabinetService;
 import com.yunji.cabinet.service.ICabinetTemplateCellService;
 import com.yunji.common.base.BaseBusiness;
 import com.yunji.common.constant.LogicCode;
@@ -23,14 +22,13 @@ import com.yunji.common.model.domain.AgentDO;
 import com.yunji.common.model.dto.LoginInfo;
 import com.yunji.common.utils.DecimalUtils;
 import com.yunji.common.utils.bean.BeanUtils;
-import com.yunji.order.mapper.ITradeMapper;
-import com.yunji.order.service.OrderService;
 import com.yunji.product.bo.*;
 import com.yunji.product.consumer.ProductConsumer;
 import com.yunji.product.convert.ProductConvert;
 import com.yunji.product.domain.ProductAgentDO;
 import com.yunji.product.domain.ProductAttrDO;
 import com.yunji.product.domain.ProductDO;
+import com.yunji.product.domain.ProductOptionDO;
 import com.yunji.product.enums.GrantTypes;
 import com.yunji.product.params.ProductBindParam;
 import com.yunji.product.params.ProductParam;
@@ -41,13 +39,11 @@ import com.yunji.product.vo.ProductBindVO;
 import com.yunji.product.vo.ProductVO;
 import com.yunji.storage.bo.ExistsStockBO;
 import com.yunji.storage.domain.StockDO;
-import com.yunji.storage.service.IStockService;
 import com.yunji.system.context.SystemContext;
 import com.yunji.system.service.ISysConfigService;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
-
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.*;
@@ -75,9 +71,6 @@ public class ProductBusiness extends BaseBusiness {
     IProductService productService;
 
     @Resource
-    ICabinetService cabinetService;
-
-    @Resource
     ICabinetCellService cabinetCellService;
 
     @Resource
@@ -90,9 +83,6 @@ public class ProductBusiness extends BaseBusiness {
     IProductAttrsService productAttrsService;
 
     @Resource
-    IStockService stockService;
-
-    @Resource
     ICabinetTemplateCellService templateCellService;
 
     @Resource
@@ -101,39 +91,11 @@ public class ProductBusiness extends BaseBusiness {
     @Resource
     BelongService belongService;
 
-    @Resource
-    OrderService orderService;
-
-    @Resource
-    private ITradeMapper tradeMapper;
-
-    private static final String CHANGE_MESSAGE = "名称为{}的商品,价格已经改动,请及时查看";
-
     private static final String PARAMS_AUTH_IDS = "authIds";
 
     private static final String AGENT_MAP = "agentMap";
 
     private static final String SITE_MAP = "siteMap";
-
-
-//    /**
-//     * @Title handleStockState
-//     * @Desc 处理可用库存
-//     * @Date 2024-09-18 11:10:38.619
-//     * @param    list
-//     * @param    belongId
-//     */
-//    private void handleStockState(List<Product> list, Long belongId) {
-//        StockParam stockParam = new StockParam();
-//        stockParam.setBelongId(belongId);
-//        List<StockVO> voList = stockService.search(stockParam);
-//        Map<Long, BigDecimal> map = voList.stream().collect(Collectors.toMap(StockVO::getProductId, StockVO::getUsableStock, (k1, k2) -> k1));
-//        list.forEach(p -> {
-//            Long productId = p.getId();
-//            BigDecimal nums = map.getOrDefault(productId, BigDecimal.ZERO);
-//            p.setUsableStock(nums);
-//        });
-//    }
 
     /**
      * @param id 商品信息ID
@@ -313,11 +275,8 @@ public class ProductBusiness extends BaseBusiness {
          * 指定授权 新增判断代理是否所有
          *-----------------------------------*/
         List<AgentDO> allAgent = agentService.selectAgentIds();
-
         Map<Long, Long> agentMap = allAgent.stream().collect(Collectors.toMap(AgentDO::getId, AgentDO::getBelongId, (k1, k2) -> k1));
         Long[] allIds = allAgent.stream().map(AgentDO::getId).toArray(Long[]::new);
-
-
         Long[] authIds = product.getAgentIds();
         if (Objects.equals(GrantTypes.ALL_GRANT.getCode(), grantType)) {
             // 全部授权,直接复制所有代理ID
@@ -325,13 +284,10 @@ public class ProductBusiness extends BaseBusiness {
             authIds = new Long[len];
             System.arraycopy(allIds, 0, authIds, 0, len);
         }
-
         Assert.isTrue(BeanUtils.isNotNull(authIds), "未找到指定代理商");
-
         Map<Long, Integer> authMap = new HashMap<>();
         product.set(PARAMS_AUTH_IDS, authIds);
         product.set("authMap", authMap);
-
         List<Long> authList = Arrays.asList(authIds);
         // 处理授权代理
         for (Long agentId : allIds) {
@@ -339,14 +295,12 @@ public class ProductBusiness extends BaseBusiness {
             Integer status = (BeanUtils.isNotNull(authList) && authList.contains(agentId)) ? LogicCode.NO : LogicCode.YES;
             logs.info("【商品信息】[代理]代理ID:{},授权状态(0:否;1:是;):{}", agentId, status);
             authMap.put(agentId, status);
-
             BigDecimal price = product.getDiscountPrice();
             productAgent.setDiscountPrice(price);
             productAgent.setPrice(product.getPrice());
             productAgent.setCostPrice(product.getCostPrice());
             productAgent.setAgentId(agentId);
             productAgent.setProductId(product.getId());
-
             productAgent.setBelongId(agentMap.get(agentId));
             productAgent.setUserType(UserType.AGENT.getCode());
             productAgent.setAgentPrice(price);
@@ -865,7 +819,7 @@ public class ProductBusiness extends BaseBusiness {
             belongIds.add(agent.getBelongId());
         }
         // 通知价格变动
-        GuavaEventBus.post(new ChangePriceNoticeEvent(SystemContext.getUser(),belongIds,productId));
+        GuavaEventBus.post(new ChangePriceNoticeEvent(SystemContext.getUser(), belongIds, productId));
     }
 
     /**
@@ -950,7 +904,7 @@ public class ProductBusiness extends BaseBusiness {
         handleProductStock(closeSiteIds, productId);
 
         ProductDO updateDO = new ProductDO();
-        BeanUtils.clone(product,updateDO);
+        BeanUtils.clone(product, updateDO);
         Assert.isTrue((productService.update(updateDO)), "修改失败");
 
         productAttrsService.deleteByProductIds(productId);
@@ -1072,20 +1026,16 @@ public class ProductBusiness extends BaseBusiness {
     public List<ProductBindVO> getProductList(ProductBindParam param) {
         Long belongId = SystemContext.getBelongId();
         ProductListQueryBO bo = new ProductListQueryBO();
-        BeanUtils.clone(param,bo);
+        BeanUtils.clone(param, bo);
         bo.setBelongId(belongId);
         return ProductConvert.DOToBindVOList(productService.searchProductPrice(bo));
     }
 
-    //------------------------------------------ 搜索栏 ------------------------------------------*/
+    public List<ProductOptionDO> getProductOption(Long productId) {
+        return productService.listProductOption(productId);
+    }
 
-    /**
-     * @param name 输入名称
-     * @Title searchName
-     * @Desc 商品名称匹配
-     * @Date 2024-08-27 20:00:25.311
-     * @Return List<String> 匹配结果
-     */
+    //------------------------------------------ 搜索栏 ------------------------------------------*/
     public List<String> searchName(String name) {
         Assert.isTrue((name.length() <= 30), "输入的商品名称不合规");
         ProductListQueryBO param = new ProductListQueryBO();
@@ -1094,19 +1044,4 @@ public class ProductBusiness extends BaseBusiness {
         List<String> response = list.stream().map(ProductDO::getProductName).distinct().collect(Collectors.toList());
         return BeanUtils.isNotNull(response) ? response : Collections.emptyList();
     }
-
-//    public List<CabinetCellBO> getProductListById(Long cabinetId, Long belongId) {
-//        List<CabinetCell> cellList = productConsumer.getCabinetCellByCabinetId(cabinetId);
-//        List<CabinetCellBO> boList = new ArrayList<>();
-//        for (CabinetCell cell : cellList) {
-//            ProductBelongCacheDTO bo = productService.selectProductPrice(ProductSelectQueryBO.builder().productId(cell.getProductId()).belongId(belongId).build());
-//            CabinetCellBO cellBO = new CabinetCellBO();
-//            cellBO.setCell(cell);
-//            cellBO.setProductBelongCacheDTO(bo);
-//            boList.add(cellBO);
-//        }
-//        return boList;
-//    }
-
-
 }
