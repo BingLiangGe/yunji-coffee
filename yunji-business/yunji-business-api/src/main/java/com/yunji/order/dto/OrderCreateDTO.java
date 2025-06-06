@@ -30,7 +30,4 @@ public class OrderCreateDTO {
 
     @Valid
     private List<OrderDetailDTO> orderDetails;
-
-    @ApiModelProperty(value = "口味数组(给optionAttrCode)")
-    private List<String> customOptionList;
 }

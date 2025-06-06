@@ -1,21 +1,25 @@
 package com.yunji.order.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.yunji.common.base.BaseDO;
+import com.yunji.product.domain.ProductOptionAttrDO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * @author : peter-zhu
  * @date : 2025/3/12 13:40
  * @description : TODO
  **/
-@TableName("t_order_detail")
+@TableName(value = "t_order_detail", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class OrderDetailDO extends BaseDO {
@@ -86,10 +90,11 @@ public class OrderDetailDO extends BaseDO {
 
     //--------咖啡机字段----------
     @ApiModelProperty("配方参数")
-    private String customOptions;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private List<ProductOptionAttrDO> optionAttrs;
 
     @ApiModelProperty("配方参数md5")
-    private String customOptionsMd5;
+    private String optionAttrsMd5;
     //--------咖啡机字段----------
 
     public OrderDetailDO() {

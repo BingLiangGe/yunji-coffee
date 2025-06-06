@@ -12,24 +12,29 @@ import java.util.Objects;
  **/
 @Getter
 public enum OrderSourceEnum {
-    APP(1, "小程序"),
-    TERMINAL(2, "终端");
+    APP(1, "小程序", "A"),
+    TERMINAL(2, "终端", "B");
     private final Integer code;
     private final String value;
-    OrderSourceEnum(Integer code, String value) {
+    private final String pickupCodePrefix;
+
+    OrderSourceEnum(Integer code, String value, String pickupCodePrefix) {
         this.code = code;
         this.value = value;
+        this.pickupCodePrefix = pickupCodePrefix;
     }
-    public static String get(Integer code) {
-        if (BeanUtils.isNull(code)) {
-            return null;
-        }
+
+    public static String getValue(Integer code) {
+        return Objects.requireNonNull(get(code)).getValue();
+    }
+
+    public static OrderSourceEnum get(Integer code) {
         OrderSourceEnum[] enums = OrderSourceEnum.values();
         for (OrderSourceEnum e : enums) {
             if (Objects.equals(e.code, code)) {
-                return e.value;
+                return e;
             }
         }
-        return null;
+        return OrderSourceEnum.APP;
     }
 }

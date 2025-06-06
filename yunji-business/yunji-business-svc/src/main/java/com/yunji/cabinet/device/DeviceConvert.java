@@ -12,7 +12,7 @@ import com.yunji.common.model.domain.MemberDO;
 import com.yunji.common.model.dto.LoginInfo;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.bean.BeanUtils;
-import com.yunji.coffee.entity.dto.DeviceInfoDTO;
+import com.yunji.entity.dto.DeviceInfoDTO;
 import com.yunji.system.context.SystemContext;
 
 

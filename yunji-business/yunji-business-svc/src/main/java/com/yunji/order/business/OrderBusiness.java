@@ -48,10 +48,7 @@ import com.yunji.order.context.validate.OrderValidate;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
 import com.yunji.order.domain.OrderScaleDO;
-import com.yunji.order.dto.OrderCreateDTO;
-import com.yunji.order.dto.OrderDetailDTO;
-import com.yunji.order.dto.OrderDetailRefundDTO;
-import com.yunji.order.dto.OrderPageDTO;
+import com.yunji.order.dto.*;
 import com.yunji.order.dto.cmd.OrderCancelCommandDTO;
 import com.yunji.order.dto.cmd.OrderCreateCommandDTO;
 import com.yunji.order.dto.cmd.OrderPaidCommandDTO;
@@ -62,6 +59,7 @@ import com.yunji.order.service.RefundService;
 import com.yunji.order.vo.CreateOrderVO;
 import com.yunji.order.vo.OrderDetailVO;
 import com.yunji.order.vo.OrderVO;
+import com.yunji.order.vo.TerminalOrderDetailVO;
 import com.yunji.order.wechat.WechatCallbackDTO;
 import com.yunji.order.wechat.WechatTrade;
 import com.yunji.product.cache.ProductCache;
@@ -109,7 +107,7 @@ public class OrderBusiness extends BaseBusiness {
     public CreateOrderVO createOrder(OrderCreateDTO dto) {
         logs.info("【商品订单】购买信息：{}", dto);
         CabinetCacheDTO cabinet = CabinetCache.getCabinet(cabinetService.getImeiByQrcode(dto.getQrcode()));
-        ExistsOrderBO build = ExistsOrderBO.builder().
+        ExistsOrderBO build = ExistsOrderBO.builder().memberId(SystemContext.getUserId()).
                 orderStatus(OrderStatusEnum.WAIT_PAYING.getCode()).containerId(cabinet.getContainerId()).build();
         boolean existsOrder = orderService.existsOrder(build);
         if (existsOrder) {
@@ -126,6 +124,7 @@ public class OrderBusiness extends BaseBusiness {
                     JsonUtil.toJsonString(orderDetailDTOs), JsonUtil.toJsonString(orderDetailList));
             throw new ServiceException("订单明细长度不一致，请联系管理员查看日志");
         }
+        order.setOrderSource(dto.getOrderSource());
         order.setPayMode(PayMode.WECHAT.getCode());
         order.setOrderCode(UUIDUtils.orderCode(codePrefix));
         order.setOrderStatus(OrderStatusEnum.WAIT_PAYING.getCode());
@@ -350,6 +349,7 @@ public class OrderBusiness extends BaseBusiness {
             detailAmt.setCostPrice(productDTO.getCostPrice());
             productDTO.setDiscountPrice(agentPrice.getDiscountPrice());
             detailAmt.setProductCacheDTO(productDTO);
+            detailAmt.setDetail(orderDetail);
             detailAmtList.add(detailAmt);
             orderAmt.add(detailAmt);
         }
@@ -402,5 +402,9 @@ public class OrderBusiness extends BaseBusiness {
 
     public CouponVO getSelectCoupon(Long couponId) {
         return CouponConvert.convert2CouponVO(couponBusiness.getCouponBO(couponId));
+    }
+
+    public List<TerminalOrderDetailVO> terminalOrderList(TerminalOrderListParam param) {
+        return orderService.terminalOrderList(param);
     }
 }

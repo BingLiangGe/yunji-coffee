@@ -177,4 +177,14 @@ public class ProductServiceImpl implements IProductService {
         return list;
     }
 
+    @Override
+    public ProductOptionDO getOptionByCode(String optionCode) {
+        return productOptionDao.getById(optionCode);
+    }
+
+    @Override
+    public ProductOptionAttrDO getOptionAttrByCode(String optionAttrCode) {
+        return productOptionAttrDao.getById(optionAttrCode);
+    }
+
 }

@@ -1,4 +1,4 @@
-package com.yunji.cabinet.engine.generate;
+package com.yunji.cabinet.context.generate;
 
 import cn.hutool.core.date.DateUtil;
 import com.yunji.system.context.SystemUtil;

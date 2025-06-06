@@ -19,11 +19,13 @@ import com.yunji.order.command.order.AbsOrderCommand;
 import com.yunji.order.context.convert.OrderConvert;
 import com.yunji.order.context.engine.OrderCalculate;
 import com.yunji.order.context.engine.OrderCellCalculate;
+import com.yunji.order.context.generate.OrderCodeGenerate;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
 import com.yunji.order.domain.OrderOrdinalDO;
 import com.yunji.order.dto.cmd.OrderPaidCommandDTO;
 import com.yunji.order.emuns.AckStatus;
+import com.yunji.order.emuns.OrderSourceEnum;
 import com.yunji.order.emuns.OrderStatusEnum;
 import com.yunji.order.event.OrderScaleEvent;
 import com.yunji.order.wechat.WechatCallbackDTO;
@@ -86,7 +88,7 @@ public class OrderPaidCommand extends AbsOrderCommand<OrderPaidCommandDTO, Boole
         updateOrder.setPlateAmt(scaleMap.get(ScaleBelongTypeEnum.PLATE).getAmt());
         updateOrder.setAgentAmt(scaleMap.get(ScaleBelongTypeEnum.AGENT).getAmt());
         updateOrder.setSiteAmt(scaleMap.get(ScaleBelongTypeEnum.SITE).getAmt());
-        updateOrder.setPickupNo("");
+        updateOrder.setPickupNo(OrderCodeGenerate.generatePickUpCode(OrderSourceEnum.get(order.getOrderSource()).getPickupCodePrefix()));
         boolean b = orderService.updateOrder(updateOrder);
         if (b) {
             // 发送分润事件 如果分润失败 订单依然支付成功 订单有个分润状态代表订单是否分润成功

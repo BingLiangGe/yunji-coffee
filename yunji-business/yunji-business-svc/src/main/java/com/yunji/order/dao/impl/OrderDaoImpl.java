@@ -10,13 +10,13 @@ import com.yunji.order.dao.IOrderDao;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
 import com.yunji.order.dto.OrderPageDTO;
+import com.yunji.order.dto.TerminalOrderListParam;
 import com.yunji.order.emuns.OrderStatusEnum;
 import com.yunji.order.mapper.IOrderMapper;
 import com.yunji.product.bo.ProductOrderBO;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.CollectionUtils;
 
-import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -47,15 +47,21 @@ public class OrderDaoImpl extends BaseDaoImpl<IOrderMapper, OrderDO> implements 
                 .ge(param.getBeginPayTime() != null, OrderDO::getPayTime, param.getBeginPayTime())
                 .le(param.getEndedPayTime() != null, OrderDO::getPayTime, param.getEndedPayTime())
                 .orderByDesc(OrderDO::getCreateTime);
-        if(param.getProductId()!=null){
+        if (param.getProductId() != null) {
             query.exists(
-                    MybatisPlusHelper.buildExistsSql(OrderDetailDO.class,OrderDetailDO::getOrderId,OrderDO.class,OrderDO::getOrderId)
-                            + MybatisPlusHelper.addExistsSql(OrderDetailDO.class,OrderDetailDO::getProductId,param.getProductId()));
-
+                    MybatisPlusHelper.buildExistsSql(OrderDetailDO.class, OrderDetailDO::getOrderId, OrderDO.class, OrderDO::getOrderId)
+                            + MybatisPlusHelper.addExistsSql(OrderDetailDO.class, OrderDetailDO::getProductId, param.getProductId()));
         }
         if (param.isExport())
             return list(query);
         return pageList(param, query);
+    }
+
+    @Override
+    public List<OrderDO> terminalOrderList(TerminalOrderListParam param) {
+        return lambdaQuery().select(OrderDO::getPickupNo, OrderDO::getOrderId, OrderDO::getOrderStatus)
+                .eq(OrderDO::getQrCode, param.getQrCode())
+                .in(OrderDO::getOrderStatus, param.getOrderStatusList()).list();
     }
 
     @Override
@@ -104,7 +110,9 @@ public class OrderDaoImpl extends BaseDaoImpl<IOrderMapper, OrderDO> implements 
     public Long getOrderId(ExistsOrderBO build) {
         LambdaQueryWrapper<OrderDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(OrderDO::getOrderStatus, build.getOrderStatus())
-                .eq(OrderDO::getContainerId, build.getContainerId());
+                .eq(OrderDO::getContainerId, build.getContainerId())
+                .eq(OrderDO::getMemberId, build.getMemberId());
+        ;
         return Optional.fromNullable(getOne(wrapper)).transform(OrderDO::getOrderId).orNull();
     }
 
@@ -112,6 +120,7 @@ public class OrderDaoImpl extends BaseDaoImpl<IOrderMapper, OrderDO> implements 
     @Override
     public boolean existsOrder(ExistsOrderBO existsOrderBO) {
         return lambdaQuery()
+                .eq(existsOrderBO.getMemberId() != null, OrderDO::getMemberId, existsOrderBO.getMemberId())
                 .in(existsOrderBO.getStatusList() != null, OrderDO::getOrderStatus, existsOrderBO.getStatusList())
                 .eq(existsOrderBO.getAgentId() != null, OrderDO::getAgentId, existsOrderBO.getAgentId())
                 .eq(existsOrderBO.getContainerId() != null, OrderDO::getContainerId, existsOrderBO.getContainerId())
@@ -135,7 +144,7 @@ public class OrderDaoImpl extends BaseDaoImpl<IOrderMapper, OrderDO> implements 
         return lambdaQuery().select(OrderDO::getOrderId, OrderDO::getOrderCode,
                         OrderDO::getOrderStatus, OrderDO::getCreateTime, OrderDO::getPayCode, OrderDO::getOpenId)
                 .eq(OrderDO::getFrozen, bo.getFrozen()).eq(OrderDO::getOrderStatus, bo.getOrderStatus())
-                .le(OrderDO::getCreateTime,bo.getTime()).list();
+                .le(OrderDO::getCreateTime, bo.getTime()).list();
     }
 
     @Override
@@ -143,20 +152,11 @@ public class OrderDaoImpl extends BaseDaoImpl<IOrderMapper, OrderDO> implements 
         return lambdaQuery().select(OrderDO::getOrderId, OrderDO::getOrderCode, OrderDO::getOrderStatus,
                         OrderDO::getCreateTime, OrderDO::getPayCode, OrderDO::getOpenId)
                 .eq(OrderDO::getSendProduct, bo.getSendProduct()).eq(OrderDO::getOrderStatus, bo.getOrderStatus())
-                .le(OrderDO::getCreateTime,bo.getTime()).list();
+                .le(OrderDO::getCreateTime, bo.getTime()).list();
     }
 
     @Override
     public boolean updateOrderStatus(OrderModifyStatusBO bo) {
         return modifyStatusById(bo, OrderDO::getOrderId, OrderDO::getOrderStatus);
     }
-
-//    @Override
-//    public List<OrderDO> listDeliveryOrder(ListDeliveryOrderBO bo) {
-//        return lambdaQuery().select(OrderDO::getOrderId, OrderDO::getOrderCode, OrderDO::getOrderStatus,
-//                        OrderDO::getCreateTime, OrderDO::getPayCode, OrderDO::getOpenId)
-//                .eq(OrderDO::getSendProduct, bo.getSendProduct()).eq(OrderDO::getOrderStatus, bo.getOrderStatus())
-//                .le(OrderDO::getCreateTime,bo.getTime()).list();
-//    }
-
 }

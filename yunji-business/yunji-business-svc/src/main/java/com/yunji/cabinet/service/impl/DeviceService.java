@@ -7,7 +7,7 @@ import com.yunji.cabinet.device.factory.DeviceStrategyFactory;
 import com.yunji.cabinet.domain.DeviceEventDO;
 import com.yunji.cabinet.params.DeviceEventParam;
 import com.yunji.common.utils.bean.BeanUtils;
-import com.yunji.coffee.entity.bo.CommonDeviceInfoBO;
+import com.yunji.entity.bo.CommonDeviceInfoBO;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;

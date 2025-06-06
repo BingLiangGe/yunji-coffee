@@ -4,6 +4,7 @@ import com.yunji.common.base.IBaseDao;
 import com.yunji.order.bo.*;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.dto.OrderPageDTO;
+import com.yunji.order.dto.TerminalOrderListParam;
 import com.yunji.product.bo.ProductOrderBO;
 
 import java.util.List;
@@ -29,6 +30,8 @@ public interface IOrderDao extends IBaseDao<OrderDO> {
     List<OrderDO> listDeliveryOrder(ListDeliveryOrderBO bo);
 
     List<OrderDO> orderPage(OrderPageDTO param);
+
+    List<OrderDO> terminalOrderList(TerminalOrderListParam param);
 
     boolean existsBySiteIds(List<Long> siteIds);
 

@@ -1,6 +1,6 @@
 package com.yunji.cabinet.device;
 
-import com.yunji.coffee.entity.dto.DeviceInfoDTO;
+import com.yunji.entity.dto.DeviceInfoDTO;
 import com.yunji.system.context.SystemUtil;
 import org.redisson.api.RMap;
 

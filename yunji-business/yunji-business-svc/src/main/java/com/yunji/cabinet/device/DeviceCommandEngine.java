@@ -14,8 +14,7 @@ import com.yunji.common.exception.device.DeviceErrorEnum;
 import com.yunji.common.exception.device.DeviceException;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.spring.SpringUtils;
-import com.yunji.coffee.entity.bo.CommonDeviceInfoBO;
-import com.yunji.coffee.entity.dto.WipeDeviceInfoDTO;
+import com.yunji.entity.bo.CommonDeviceInfoBO;
 import com.yunji.order.dto.OrderOrdinalDTO;
 import com.yunji.system.context.SystemUtil;
 import org.slf4j.Logger;
@@ -150,12 +149,6 @@ public abstract class DeviceCommandEngine {
     // 是否正在升级
     public static boolean isUpGrading(String imei) {
         return SystemUtil.redisCache().hasKey(DeviceCacheCode.DEVICE_UPGRADE + imei);
-    }
-
-    // 电压是否足够
-    public static boolean isVolt(String imei) {
-        WipeDeviceInfoDTO info = (WipeDeviceInfoDTO) DeviceInfoCache.getInfo(imei);
-        return info != null && info.getBattleLevel() > 30;
     }
 
     //升级

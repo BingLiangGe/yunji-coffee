@@ -1,12 +1,17 @@
 package com.yunji.coupon.dto;
 
 import com.yunji.common.model.cache.ProductCacheDTO;
+import com.yunji.common.utils.sign.Md5Utils;
+import com.yunji.order.dto.OrderDetailDTO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * @author : peter-zhu
@@ -39,6 +44,9 @@ public class OrderAmtDTO {
     @ApiModelProperty(hidden = true)
     private Integer productNums = 0;
 
+    @ApiModelProperty(hidden = true)
+    private OrderDetailDTO detail;
+
     public OrderAmtDTO add(OrderAmtDTO amt) {
         this.price = this.price.add(amt.getPrice());
         this.discountAmount = this.discountAmount.add(amt.getDiscountAmount());
@@ -46,6 +54,18 @@ public class OrderAmtDTO {
         this.subtractAmount = this.subtractAmount.add(amt.getSubtractAmount());
         this.costPrice = this.costPrice.add(amt.getCostPrice());
         return this;
+    }
+
+    public String getKey() {
+        OrderDetailDTO d = getDetail();
+        String key = String.valueOf(d.getProductId());
+        Set<String> attrCodes = d.getOptionAttrCodes();
+        if (!CollectionUtils.isEmpty(attrCodes)) {
+            key = key + "_" + attrCodes.stream()
+                    .sorted()
+                    .collect(Collectors.joining(","));
+        }
+        return Md5Utils.hash(key);
     }
 
     @ApiModelProperty(hidden = true)

@@ -1,5 +1,6 @@
 package com.yunji.cabinet.business;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.yunji.base.cache.BaseCache;
 import com.yunji.base.domain.BelongDO;
@@ -12,7 +13,6 @@ import com.yunji.cabinet.context.calculate.CabinetCalculate;
 import com.yunji.cabinet.context.convert.CabinetConvert;
 import com.yunji.cabinet.context.validate.CapacityValidate;
 import com.yunji.cabinet.device.ContainerTypeEnum;
-import com.yunji.cabinet.device.DeviceCommandEngine;
 import com.yunji.cabinet.device.DeviceSpinService;
 import com.yunji.cabinet.device.factory.DeviceStrategyFactory;
 import com.yunji.cabinet.domain.CabinetSiteDO;
@@ -38,6 +38,8 @@ import com.yunji.cabinet.vo.CabinetCycleVO;
 import com.yunji.cabinet.vo.ContainerProductDetailVO;
 import com.yunji.cabinet.vo.ContainerProductVO;
 import com.yunji.cabinet.vo.SpecificUpgradeCabinetVO;
+import com.yunji.entity.bo.CommonDeviceInfoBO;
+import com.yunji.entity.dto.ICommonDeviceInfo;
 import com.yunji.common.base.BaseBusiness;
 import com.yunji.common.cache.LockUtil;
 import com.yunji.common.constant.LockCacheConstant;
@@ -53,15 +55,10 @@ import com.yunji.common.model.cache.CabinetCacheDTO;
 import com.yunji.common.model.cache.ContainerTypeCacheDTO;
 import com.yunji.common.model.domain.SiteDO;
 import com.yunji.common.model.dto.LoginInfo;
-import com.yunji.common.utils.ConvertDataUtil;
 import com.yunji.common.utils.DecimalUtils;
 import com.yunji.common.utils.RandomUtils;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.common.utils.bean.BeanUtils;
-import com.yunji.coffee.entity.bo.CommonDeviceInfoBO;
-import com.yunji.coffee.entity.dto.DeviceCellDetailDTO;
-import com.yunji.coffee.entity.dto.ICommonDeviceDetail;
-import com.yunji.coffee.entity.dto.ICommonDeviceInfo;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.product.bo.ProductAgentSelectQueryBO;
 import com.yunji.product.domain.ProductAgentDO;
@@ -487,7 +484,7 @@ public class CabinetBusiness extends BaseBusiness {
                 create.setStatusUpdateTime(updateStatusTime);
                 create.setLackTime(lackTime);
                 //create.setUnlock(originCells.get(cell.getOrdinal() - 1).getUnlock());
-                create.setCeilingQuantity(CabinetCalculate.getCapacityCeiling(new CapacityCeilingBO(cabinet.getTypeCode(),cell.getProductId())).intValue());
+                create.setCeilingQuantity(CabinetCalculate.getCapacityCeiling(new CapacityCeilingBO(cabinet.getTypeCode(), cell.getProductId())).intValue());
             }
             cellList.add(create);
         }
@@ -782,23 +779,8 @@ public class CabinetBusiness extends BaseBusiness {
         }
         ICommonDeviceInfo beforeDeviceInfo = commonDeviceInfoBO.getBeforeDeviceInfo();
         Assert.isTrue(DeviceStrategyFactory.getStrategy(typeCode).isLock(beforeDeviceInfo.getImei()), "补货舱门未关闭");
-        List<CabinetCargoInfoDTO> infoDTOList = new ArrayList<>();
-        CabinetCacheDTO cabinet = CabinetCache.getCabinet(beforeDeviceInfo.getImei());
-        List<ContainerCell> cellList = CabinetCache.getCellList(cabinet.getContainerId());
-        Map<Integer, DeviceCellDetailDTO> afterMap = ConvertDataUtil.list2KeyValueMap(afterDeviceInfo.getDetailList(), ICommonDeviceDetail::getOrdinal, ICommonDeviceDetail::getCellDetail);
-        Map<Integer, DeviceCellDetailDTO> beforeMap = ConvertDataUtil.list2KeyValueMap(beforeDeviceInfo.getDetailList(), ICommonDeviceDetail::getOrdinal, ICommonDeviceDetail::getCellDetail);
-        Map<Integer, Integer> afterDistance = ConvertDataUtil.list2KeyValueMap(afterDeviceInfo.getDetailList(), ICommonDeviceDetail::getOrdinal, ICommonDeviceDetail::getDistance);
-        for (ContainerCell cell : cellList) {
-            Integer ordinal = cell.getOrdinal();
-            infoDTOList.add(new CabinetCargoInfoDTO(
-                    ordinal, cell.getProductId(),
-                    afterMap.get(ordinal).getProductNums() - beforeMap.get(ordinal).getProductNums(),
-                    cell.getCeilingQuantity()-Objects.requireNonNull(CabinetCalculate.getEventQuantity(imei,
-                            CabinetCache.getContainerType(cabinet.getTypeCode()).getTypeHeight().intValue()
-                                    - afterDistance.get(ordinal), ordinal), "找不到格子").getProductNums()));
-        }
         deviceService.updateEvent(maintainCode, String.valueOf(afterDeviceInfo));
-        return infoDTOList;
+        return Lists.newArrayList();
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -835,13 +817,8 @@ public class CabinetBusiness extends BaseBusiness {
         return update;
     }
 
-    public boolean checkVolt(String qrcode) {
-        ContainerDO cabinet = cabinetService.getByQrcode(qrcode);
-        return DeviceCommandEngine.isVolt(cabinet.getChipImei());
-    }
-
     public ContainerProductVO getContainerProductByImei(String imei) {
-       // Map<Integer, DeviceCellDetailDTO> numMap = CabinetCalculate.getNumMap(imei);
+        // Map<Integer, DeviceCellDetailDTO> numMap = CabinetCalculate.getNumMap(imei);
         ContainerProductVO vo = new ContainerProductVO();
         ContainerPriceBO cabinetPrice = CabinetCache.getCabinetPrice(imei);
         Map<String, ContainerProductDetailVO> productMap = Maps.newHashMap();

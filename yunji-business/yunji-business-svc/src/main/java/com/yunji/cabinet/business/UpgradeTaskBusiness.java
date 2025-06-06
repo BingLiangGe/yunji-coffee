@@ -9,7 +9,7 @@ import com.yunji.cabinet.domain.ContainerDO;
 import com.yunji.cabinet.domain.UpgradeFileDO;
 import com.yunji.cabinet.domain.UpgradeTaskDO;
 import com.yunji.cabinet.dto.UpgradeTaskDTO;
-import com.yunji.cabinet.engine.UpgradeTaskEngine;
+import com.yunji.cabinet.context.engine.UpgradeTaskEngine;
 import com.yunji.cabinet.enums.UpgradeTaskStatus;
 import com.yunji.cabinet.enums.UpgradeTaskTypeEnum;
 import com.yunji.cabinet.params.UpgradeTaskParam;
