@@ -13,8 +13,11 @@ import com.wechat.pay.java.service.payments.nativepay.model.PrepayRequest;
 import com.wechat.pay.java.service.refund.RefundService;
 import com.wechat.pay.java.service.refund.model.AmountReq;
 import com.wechat.pay.java.service.refund.model.CreateRequest;
-import com.yunji.common.trade.constant.PayCode;
+import com.wechat.pay.java.service.refund.model.Refund;
+import com.yunji.common.trade.context.constant.PayCode;
 import com.yunji.common.exception.ServiceException;
+import com.yunji.common.trade.context.validate.WechatValidate;
+import com.yunji.common.trade.entity.dto.*;
 import com.yunji.common.trade.entity.request.ApiCallbackRequest;
 import com.yunji.common.trade.entity.request.WechatTransferRequest;
 import com.yunji.common.trade.entity.response.WechatTransferEntity;
@@ -24,7 +27,6 @@ import com.yunji.common.trade.entity.bo.PayBO;
 import com.yunji.common.trade.entity.bo.QrCodePayBO;
 import com.yunji.common.trade.entity.bo.RefundBO;
 import com.yunji.common.trade.entity.bo.TransferBO;
-import com.yunji.common.trade.entity.dto.PayDTO;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.RandomUtils;
 
@@ -33,7 +35,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
 import java.math.BigDecimal;
 
 
@@ -103,7 +104,9 @@ public class WechatPaymentService implements IPaymentEngine {
         request.setAmount(amount);
         String codeUrl = "";
         try {
+            log.debug("WechatPaymentService Pay PrepayRequest：{},tradeNo:{}", JsonUtil.toJsonString(request),bo.getTradeNo());
             com.wechat.pay.java.service.payments.nativepay.model.PrepayResponse response = service.prepay(request);
+            log.debug("WechatPaymentService Pay PrepayResponse：{},tradeNo:{}", JsonUtil.toJsonString(response),bo.getTradeNo());
             codeUrl = response.getCodeUrl();
         } catch (Exception e) {
             throw new ServiceException(e.getMessage());
@@ -138,7 +141,6 @@ public class WechatPaymentService implements IPaymentEngine {
                 .build();
         AbstractHttpClient client = new DefaultHttpClientBuilder().config(transferConfig).build();
         HttpResponse<WechatTransferEntity> httpResponse = client.execute(httpRequest, WechatTransferEntity.class);
-        log.info("WxTransfer response:{}",JsonUtil.toJsonString(httpResponse.getServiceResponse()));
         return true;
     }
 
@@ -147,7 +149,7 @@ public class WechatPaymentService implements IPaymentEngine {
         com.wechat.pay.java.service.refund.RefundService service = new RefundService.Builder().config(config.initConfig()).build();
         AmountReq amount = new AmountReq();
         amount.setTotal(bo.getAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).longValue());
-        amount.setRefund(bo.getAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).longValue());
+        amount.setRefund(bo.getRefundAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).longValue());
         amount.setCurrency(CNY);
         CreateRequest request = new CreateRequest();
         request.setAmount(amount);
@@ -155,7 +157,9 @@ public class WechatPaymentService implements IPaymentEngine {
         request.setOutRefundNo(bo.getRefundNo());
         request.setNotifyUrl(config.noticeURLRefund);
         try {
-            service.create(request);
+            log.debug("WechatPaymentService refund CreateRequest：{},tradeNo:{}", JsonUtil.toJsonString(request),bo.getTradeNo());
+            Refund refund = service.create(request);
+            log.debug("WechatPaymentService refund Refund：{},tradeNo:{}", JsonUtil.toJsonString(refund),bo.getTradeNo());
         } catch (Exception e) {
             throw new ServiceException(e.getMessage());
         }
@@ -164,16 +168,24 @@ public class WechatPaymentService implements IPaymentEngine {
 
     @Override
     public boolean payCallback(ApiCallbackRequest request) {
+        String requestBody = WechatValidate.checkSignAndGetBody(request.getRequest(),config);
+        WechatPayCallbackDTO dto = JsonUtil.readValue(requestBody, WechatPayCallbackDTO.class);
+        log.debug("WechatPaymentService payCallback dto{}",dto);
         return false;
     }
 
     @Override
     public boolean transferCallback(ApiCallbackRequest request) {
+        String requestBody = WechatValidate.checkSignAndGetBody(request.getRequest(), config);
+        log.debug("WechatPaymentService transferCallback requestBody:{}", JsonUtil.toJsonString(requestBody));
         return false;
     }
 
     @Override
     public boolean refundCallback(ApiCallbackRequest request) {
+        String requestBody = WechatValidate.checkSignAndGetBody(request.getRequest(), config);
+        WechatRefundCallbackDTO dto = JsonUtil.readValue(requestBody, WechatRefundCallbackDTO.class);
+        log.debug("WechatPaymentService refundCallback dto{}",dto);
         return false;
     }
 
@@ -181,7 +193,6 @@ public class WechatPaymentService implements IPaymentEngine {
     private static RequestBody createRequestBody(Object request) {
         return new JsonRequestBody.Builder().body(new Gson().toJson(request)).build();
     }
-
 
 //        老版本微信转账
 //        TransferBatchService service = new TransferBatchService.Builder().config(config.initConfig()).build();

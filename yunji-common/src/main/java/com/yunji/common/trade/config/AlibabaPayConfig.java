@@ -1,10 +1,9 @@
 package com.yunji.common.trade.config;
 
 import com.alipay.api.AlipayConfig;
-import com.yunji.common.trade.constant.PayCode;
+import com.yunji.common.trade.context.constant.PayCode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 
 
 @Component
@@ -49,5 +48,9 @@ public class AlibabaPayConfig {
         alipay.setSignType(PayCode.ALIPAY_SIGN_RSA);
         alipay.setFormat(PayCode.ALIPAY_DATA_JSON);
         return alipay;
+    }
+
+    public String getAppPublicRSACert() {
+        return profile + RSA2_CRT;
     }
 }

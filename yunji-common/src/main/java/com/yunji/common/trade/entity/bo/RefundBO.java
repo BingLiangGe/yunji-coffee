@@ -20,6 +20,8 @@ public class RefundBO {
     private BigDecimal amount;
     @ApiModelProperty("退款金额")
     private BigDecimal refundAmount;
+    @ApiModelProperty("退款模式 0-全额退款 1-部分退款")
+    private Integer refundStatus;
     @ApiModelProperty("退款备注")
     private String refundRemark;
 

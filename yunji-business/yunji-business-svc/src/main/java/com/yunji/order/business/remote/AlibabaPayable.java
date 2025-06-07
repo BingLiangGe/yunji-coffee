@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.Resource;
 import java.math.RoundingMode;
 
-import static com.yunji.common.trade.constant.PayCode.*;
+import static com.yunji.common.trade.context.constant.PayCode.*;
 
 /**
  * @Project: yunji-coffee

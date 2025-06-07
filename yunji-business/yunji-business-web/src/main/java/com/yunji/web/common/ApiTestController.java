@@ -28,44 +28,38 @@ import javax.servlet.http.HttpServletRequest;
 public class ApiTestController {
     @ApiOperation("支付宝二维码付款")
     @PostMapping(value = "/aliQrcodeOrder")
-    public Response<String> aliQrcodeOrder(@RequestBody QrCodePayBO bo) throws AlipayApiException {
+    public Response<String> aliQrcodeOrder(@RequestBody QrCodePayBO bo) {
         return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).qrcodePay(bo));
     }
 
     @ApiOperation("微信二维码付款")
     @PostMapping(value = "/wechatQrcodeOrder")
-    public Response<String> wechatQrcodeOrder(@RequestBody QrCodePayBO bo) throws AlipayApiException {
+    public Response<String> wechatQrcodeOrder(@RequestBody QrCodePayBO bo) {
         return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).qrcodePay(bo));
     }
 
     @ApiOperation("支付宝转账")
     @PostMapping(value = "/aliTransfer")
-    public Response<?> transfer(@RequestBody TransferBO bo) throws AlipayApiException {
+    public Response<?> transfer(@RequestBody TransferBO bo) {
         return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).transfer(bo));
     }
 
     @ApiOperation("微信转账")
     @PostMapping(value = "/wechatTransfer")
-    public Response<?> wechatTransfer(@RequestBody TransferBO bo) throws AlipayApiException {
+    public Response<?> wechatTransfer(@RequestBody TransferBO bo) {
         return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).transfer(bo));
     }
 
     @ApiOperation("支付宝退款")
     @PostMapping(value = "/aliRefund")
-    public Response<?> aliRefund(@RequestBody RefundBO bo) throws AlipayApiException {
+    public Response<?> aliRefund(@RequestBody RefundBO bo) {
         return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).refund(bo));
     }
 
     @ApiOperation("微信退款")
     @PostMapping(value = "/wechatRefund")
-    public Response<?> wechatRefund(@RequestBody RefundBO bo) throws AlipayApiException {
+    public Response<?> wechatRefund(@RequestBody RefundBO bo) {
         return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).refund(bo));
     }
 
-    @ApiOperation("支付回调")
-    @PostMapping("payCallback")
-    public Response<?> payCallback(HttpServletRequest request) {
-
-        return ResponseHelper.success();
-    }
 }

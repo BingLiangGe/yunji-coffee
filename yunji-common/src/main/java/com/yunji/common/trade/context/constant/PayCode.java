@@ -1,4 +1,4 @@
-package com.yunji.common.trade.constant;
+package com.yunji.common.trade.context.constant;
 
 /**
  * @Project: yunji-coffee
