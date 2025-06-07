@@ -22,6 +22,8 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -39,6 +41,7 @@ import java.util.Map;
 public class JsonUtil {
 
     private static final ObjectMapper objectMapper;
+    private static final Logger log = LoggerFactory.getLogger(JsonUtil.class);
 
     // 不准改objectMapper 属性。。如果需要修改 自己NEW一个objectMapper。。否则会造成BUG by peter-zhu
     static {
@@ -108,6 +111,7 @@ public class JsonUtil {
         try {
             return objectMapper.writeValueAsString(object);
         } catch (Exception e) {
+            log.error("Json转换失败{}",e.getMessage());
             return null;
         }
     }
