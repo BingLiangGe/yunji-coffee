@@ -16,8 +16,6 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.util.Date;
 
-;
-
 /**
  * @Project: yunji-coffee
  * @Package com.yunji.cabinet.domain
@@ -76,7 +74,6 @@ public class ContainerDO extends BaseDelFlagDO implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private String offlineTime;
 
-
     @ApiModelProperty("货柜使用状态 (0-启用:1-停用:2-未绑定)")
     @Excel(name = "货柜使用状态", readConverterExp = "0-启用:1-停用:2-未绑定")
     private Integer useStatus;
@@ -130,12 +127,15 @@ public class ContainerDO extends BaseDelFlagDO implements Serializable {
     @ApiModelProperty("信号")
     private Integer rssi;
 
-    @ApiModelProperty("进仓是否到位")
-    private Integer inLimitStatus;
-
-    @ApiModelProperty("出仓是否到位")
-    private Integer outLimitStatus;
-
     @ApiModelProperty("补货仓是锁住")
     private Integer lockStatus;
+
+    @ApiModelProperty("货柜地址")
+    private String containerAddress;
+
+    @ApiModelProperty("经度")
+    private double longitude;
+
+    @ApiModelProperty("纬度")
+    private double latitude;
 }

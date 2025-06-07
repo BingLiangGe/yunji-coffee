@@ -141,4 +141,6 @@ public interface ICabinetService {
     boolean exist(CabinetSelectQueryBo build);
 
     CabinetCacheDTO getCacheByImei(String imei);
+
+    List<ContainerDO> getAviableList();
 }

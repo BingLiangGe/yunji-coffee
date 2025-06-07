@@ -92,8 +92,8 @@ public class OrderDO extends BaseDO implements Serializable {
     @Excel(name = "网点销售价", width = 10)
     private BigDecimal siteSalePrice;
 
-    @ApiModelProperty("订单状态 (0:待支付;1:支付中;2:支付成功;3:已完成;-1:已关闭;)")
-    @Excel(name = "订单状态", readConverterExp = "0=待支付,1=支付中,2=支付成功,3=已完成,-1=已关闭", width = 10)
+    @ApiModelProperty("订单状态 订单状态 (0:待支付;2:等待中;3:待取餐;4:已完成;-1:已关闭;)")
+    @Excel(name = "订单状态", readConverterExp = "0=待支付,2=等待中,3=待取餐,4=已完成,-1=已关闭", width = 10)
     private Integer orderStatus;
 
     @ApiModelProperty("是否收到ACK (0:设备未收到指令;1:设备已收到指令;)")
@@ -261,8 +261,13 @@ public class OrderDO extends BaseDO implements Serializable {
     private String couponName;
 
     @TableField(exist = false)
-    @ApiModelProperty("退款各个状态数量")
-    private List<Pair<Integer, Integer>> refundStatusNums;
+    @ApiModelProperty("第二个second是数量 第一个参数(first)是状态:APPLYING(0, \"申请中\"),\n" +
+            "REJECTED(-1, \"不通过\"),\n" +
+            "REFUNDING(1, \"退款中\"),\n" +
+            "REFUNDED(2, \"已退款\"),\n" +
+            "FAILED(-2, \"退款失败\"),\n" +
+            "CANCELED(-3, \"已取消\");")
+    List<Pair<Integer, Integer>> refundStatusNums;
 
     @TableField(exist = false)
     @ApiModelProperty("订单明细 (为了性能 只有查看详情会有 查看列表不会有)")

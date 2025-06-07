@@ -9,13 +9,18 @@ import com.yunji.cabinet.dto.CabinetScanCreateDTO;
 import com.yunji.cabinet.dto.CapacityCeilingDTO;
 import com.yunji.cabinet.dto.SetProductDTO;
 import com.yunji.cabinet.dto.device.CabinetCargoInfoDTO;
+import com.yunji.cabinet.params.AppContainerListParam;
 import com.yunji.cabinet.service.impl.CabinetBaseService;
 import com.yunji.cabinet.vo.ContainerProductVO;
 import com.yunji.common.base.BaseController;
 import com.yunji.common.base.response.Response;
 import com.yunji.common.base.response.ResponseHelper;
+import com.yunji.coupon.vo.AppContainerVO;
+import com.yunji.system.context.SystemUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.redisson.api.GeoEntry;
+import org.redisson.api.RGeo;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -51,6 +56,12 @@ public class AppCabinetController extends BaseController {
 
     @Resource
     CabinetBaseService baseService;
+
+    @ApiOperation("查附近所有货柜并按距离排序")
+    @GetMapping("/containerList")
+    public Response<List<AppContainerVO>> containerList(@Valid @RequestBody AppContainerListParam param) {
+        return ResponseHelper.success(cabinetBusiness.getPointList(param));
+    }
 
     @DeleteMapping("/delete/{ids}")
     @ApiOperation("app删除货柜信息")
@@ -103,6 +114,7 @@ public class AppCabinetController extends BaseController {
     public Response<Integer> getCapacityCeiling(CapacityCeilingDTO dto) {
         return ResponseHelper.success(cabinetBusiness.getCapacityCeiling(dto));
     }
+
     @ApiOperation("更换商品")
     @PostMapping("/changeProduct")
     public Response<String> changeProduct(@RequestBody SetProductDTO dto){

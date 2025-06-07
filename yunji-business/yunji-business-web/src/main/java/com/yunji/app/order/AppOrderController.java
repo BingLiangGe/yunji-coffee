@@ -1,6 +1,7 @@
 package com.yunji.app.order;
 
 
+import com.yunji.cabinet.params.AppContainerListParam;
 import com.yunji.common.base.BaseController;
 import com.yunji.common.base.response.Response;
 import com.yunji.common.base.response.ResponseHelper;
@@ -10,6 +11,7 @@ import com.yunji.common.event.entity.RedissonEvent;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.coupon.bo.OrderAmtBO;
 import com.yunji.coupon.dto.OrderAndCouponDTO;
+import com.yunji.coupon.vo.AppContainerVO;
 import com.yunji.coupon.vo.CouponVO;
 import com.yunji.order.bo.ListOrderMemberBO;
 import com.yunji.order.business.OrderBusiness;
@@ -28,6 +30,8 @@ import com.yunji.order.vo.CreateOrderVO;
 import com.yunji.order.vo.OrderVO;
 import com.yunji.order.wechat.WechatCallbackDTO;
 import com.yunji.order.wechat.WechatTrade;
+import com.yunji.product.business.ProductBusiness;
+import com.yunji.product.domain.ProductOptionDO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -54,6 +58,9 @@ public class AppOrderController extends BaseController {
 
     @Resource
     private OrderService orderService;
+
+    @Resource
+    private ProductBusiness productBusiness;
 
     @ApiOperation("同步历史订单")
     @GetMapping("/syncHistoryOrder")
@@ -138,6 +145,11 @@ public class AppOrderController extends BaseController {
         return ResponseHelper.success();
     }
 
+    @ApiOperation("根据某个商品获取口味列表")
+    @GetMapping("/getProductOption/{productId}")
+    public Response<List<ProductOptionDO>> getProductOption(@PathVariable("productId") Long productId) {
+        return ResponseHelper.success(productBusiness.getProductOption(productId));
+    }
 //    @Resource
 //    private WechatPayable payable;
 //

@@ -55,4 +55,6 @@ public interface ICabinetDao extends IBaseDao<ContainerDO> {
     String getImeiByQrcode(String qrcode);
 
     String getImeiById(Long id);
+
+    List<ContainerDO> getAviableList();
 }
