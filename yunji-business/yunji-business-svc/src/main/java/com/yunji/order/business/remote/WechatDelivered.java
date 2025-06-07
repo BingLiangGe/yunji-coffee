@@ -23,8 +23,8 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-import static com.yunji.common.trade.constant.PayCode.WECHAT_ACCESS_TOKEN;
-import static com.yunji.common.trade.constant.PayCode.WECHAT_ORDER_LOGISTICS;
+import static com.yunji.common.trade.context.constant.PayCode.WECHAT_ACCESS_TOKEN;
+import static com.yunji.common.trade.context.constant.PayCode.WECHAT_ORDER_LOGISTICS;
 import static com.yunji.order.contstant.WechatCode.WECHAT_CREDENTIAL_TOKEN;
 
 /**

@@ -135,8 +135,10 @@ public class OrderBusiness extends BaseBusiness {
         OrderStateMachine.statusChange(new OrderCreateCommandDTO(order, orderDetailList, OrderStatusEnum.WAIT_PAYING, dto.getCouponId()));
         CreateOrderVO createOrderVO = new CreateOrderVO(order.getOrderId(), order.getOrderCode());
         if (dto.isQrcodePay()) {
-            QrCodePayBO qrCodePayBO = new QrCodePayBO(order.getActualAmount(),
-                    orderDetailList.stream().map(OrderDetailDO::getProductName).collect(Collectors.joining(",")), order.getOrderCode());
+            QrCodePayBO qrCodePayBO = new QrCodePayBO(
+                    orderDetailList.stream().map(OrderDetailDO::getProductName).collect(Collectors.joining(",")),
+                    order.getOrderCode(),
+                    order.getActualAmount());
             createOrderVO.setAlipayQrcode(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).qrcodePay(qrCodePayBO));
             createOrderVO.setWechatQrcode(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).qrcodePay(qrCodePayBO));
         }

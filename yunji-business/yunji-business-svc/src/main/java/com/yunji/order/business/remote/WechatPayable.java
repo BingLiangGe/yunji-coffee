@@ -1,9 +1,7 @@
 package com.yunji.order.business.remote;
 
-import com.alibaba.fastjson2.JSONObject;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import com.wechat.pay.contrib.apache.httpclient.WechatPayHttpClientBuilder;
@@ -15,20 +13,17 @@ import com.wechat.pay.contrib.apache.httpclient.util.AesUtil;
 import com.wechat.pay.contrib.apache.httpclient.util.PemUtil;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.RandomUtils;
-import com.yunji.common.utils.StringUtils;
 import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.order.bo.PayableBO;
 import com.yunji.order.business.WechatBusiness;
 import com.yunji.order.domain.RequestDO;
 import com.yunji.common.trade.enums.PayMode;
-import com.yunji.order.emuns.PayState;
 import com.yunji.order.emuns.RemoteTypes;
 import com.yunji.order.emuns.ResultTypes;
 import com.yunji.order.service.RequestService;
 import com.yunji.order.wechat.WechatRefund;
 import com.yunji.order.wechat.WechatTrade;
 import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -46,10 +41,9 @@ import java.io.IOException;
 import java.security.*;
 import java.util.Base64;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 
-import static com.yunji.common.trade.constant.PayCode.*;
+import static com.yunji.common.trade.context.constant.PayCode.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 /**
