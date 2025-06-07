@@ -4,9 +4,7 @@ import com.yunji.common.model.cache.ProductAgentCacheDTO;
 import com.yunji.common.model.cache.ProductAttrCacheDTO;
 import com.yunji.common.model.cache.ProductBelongCacheDTO;
 import com.yunji.common.model.cache.ProductCacheDTO;
-import com.yunji.product.domain.BrandDO;
-import com.yunji.product.domain.ProductTypeDO;
-import com.yunji.product.domain.ProductUnitDO;
+import com.yunji.product.domain.*;
 import com.yunji.product.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,6 +24,8 @@ public class ProductCache {
     private static IProductAgentService productAgentService;
     private static IProductBrandService productBrandService;
     private static IProductUnitService productUnitService;
+
+
 
 
     @Autowired
@@ -133,5 +133,14 @@ public class ProductCache {
 
     public static String getUnitName(Long unitId) {
         return Optional.ofNullable(getProductUnit(unitId)).map(ProductUnitDO::getUnitName).orElse(null);
+    }
+
+
+    public static ProductOptionDO getOptionByCode(String optionCode) {
+        return productService.getOptionByCode(optionCode);
+    }
+
+    public static ProductOptionAttrDO getOptionAttrByCode(String optionAttrCode) {
+        return productService.getOptionAttrByCode(optionAttrCode);
     }
 }

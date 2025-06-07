@@ -1,8 +1,7 @@
 package com.yunji.order.context.engine;
 
 import com.yunji.cabinet.device.DeviceInfoCache;
-import com.yunji.coffee.entity.dto.DeviceCellDetailDTO;
-import com.yunji.coffee.entity.dto.ICommonDeviceDetail;
+import com.yunji.entity.dto.ICommonDeviceDetail;
 import com.yunji.order.domain.OrderDetailDO;
 import com.yunji.order.domain.OrderOrdinalDO;
 import lombok.extern.slf4j.Slf4j;
@@ -54,15 +53,6 @@ public class OrderCellCalculate {
     public static List<OrderOrdinalDO> purchase(String imei, List<OrderDetailDO> buyerMsg) {
         List<ICommonDeviceDetail> detailList = DeviceInfoCache.getInfo(imei).getDetailList();
         List<Grid> grids = Lists.newArrayList();
-        for (ICommonDeviceDetail detail : detailList) {
-            DeviceCellDetailDTO cellDetail = detail.getCellDetail();
-            int num = cellDetail.getProductNums();
-            num = num > 1 ? num - 1 : num;
-            if (num > 0) {
-                Grid grid = new Grid(cellDetail.getProductId(), cellDetail.getOrdinal(), cellDetail.getProductNums(), imei);
-                grids.add(grid);
-            }
-        }
         return purchase(grids, buyerMsg);
     }
 

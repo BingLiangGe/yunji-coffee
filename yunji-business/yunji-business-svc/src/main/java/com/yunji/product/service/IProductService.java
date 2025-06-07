@@ -6,6 +6,7 @@ import com.yunji.common.model.cache.ProductCacheDTO;
 import com.yunji.product.bo.ProductListQueryBO;
 import com.yunji.product.bo.ProductSelectQueryBO;
 import com.yunji.product.domain.ProductDO;
+import com.yunji.product.domain.ProductOptionAttrDO;
 import com.yunji.product.domain.ProductOptionDO;
 import com.yunji.product.vo.ProductVO;
 
@@ -95,4 +96,8 @@ public interface IProductService {
     ProductCacheDTO getCacheById(Long productId);
 
     List<ProductOptionDO> listProductOption(Long productId);
+
+    ProductOptionDO getOptionByCode(String optionCode);
+
+    ProductOptionAttrDO getOptionAttrByCode(String optionAttrCode);
 }

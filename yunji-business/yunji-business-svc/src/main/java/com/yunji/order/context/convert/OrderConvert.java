@@ -2,8 +2,6 @@ package com.yunji.order.context.convert;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableTable;
-import com.yunji.order.dto.OrderVisualDTO;
-import com.yunji.order.dto.OrderVisualDetailDTO;
 import com.yunji.common.constant.Constants;
 import com.yunji.common.utils.Pair;
 import com.yunji.common.utils.bean.BeanUtils;
@@ -15,7 +13,8 @@ import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
 import com.yunji.order.domain.OrderScaleDO;
 import com.yunji.order.dto.OrderDetailRefundDTO;
-import com.yunji.order.dto.cmd.OrderCreateCommandDTO;
+import com.yunji.order.dto.OrderVisualDTO;
+import com.yunji.order.dto.OrderVisualDetailDTO;
 import com.yunji.order.emuns.OrderStatusEnum;
 import com.yunji.order.service.OrderService;
 import com.yunji.order.vo.OrderDetailVO;
@@ -41,7 +40,6 @@ public class OrderConvert {
     }
 
     /**
-     * @param : phone
      * @return : java.lang.String
      * @author : peter-zhu
      * @date : 2024/12/18 14:59
@@ -57,7 +55,7 @@ public class OrderConvert {
     public static List<OrderDetailDO> convert2DetailDO(List<OrderAmtDTO> list) {
         Collection<OrderAmtDTO> values = list.stream()
                 .collect(Collectors.toMap(
-                        dto -> dto.getProductCacheDTO().getId(),
+                        OrderAmtDTO::getKey,
                         dto -> dto,
                         OrderAmtDTO::add
                 )).values();
@@ -148,8 +146,7 @@ public class OrderConvert {
 //        }
 //        return list;
 //    }
-
-    public static OrderVisualDTO convertQueueDTO(OrderDO order,List<OrderDetailDO> detailList) {
+    public static OrderVisualDTO convertQueueDTO(OrderDO order, List<OrderDetailDO> detailList) {
         OrderVisualDTO orderVisualDTO = new OrderVisualDTO();
         BeanUtils.clone(order, orderVisualDTO);
         List<OrderVisualDetailDTO> dtoList = new ArrayList<>();

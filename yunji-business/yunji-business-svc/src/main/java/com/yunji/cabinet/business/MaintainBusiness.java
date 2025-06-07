@@ -15,9 +15,9 @@ import com.yunji.cabinet.vo.MaintainVO;
 import com.yunji.cabinet.vo.TakeDeliveryVO;
 import com.yunji.common.utils.ConvertDataUtil;
 import com.yunji.common.utils.bean.BeanUtils;
-import com.yunji.coffee.entity.bo.CommonDeviceInfoBO;
-import com.yunji.coffee.entity.dto.ICommonDeviceDetail;
-import com.yunji.coffee.entity.dto.ICommonDeviceInfo;
+import com.yunji.entity.bo.CommonDeviceInfoBO;
+import com.yunji.entity.dto.ICommonDeviceDetail;
+import com.yunji.entity.dto.ICommonDeviceInfo;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;

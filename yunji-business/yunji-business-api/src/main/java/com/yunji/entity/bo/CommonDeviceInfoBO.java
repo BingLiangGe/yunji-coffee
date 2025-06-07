@@ -1,6 +1,6 @@
-package com.yunji.coffee.entity.bo;
+package com.yunji.entity.bo;
 
-import com.yunji.coffee.entity.dto.ICommonDeviceInfo;
+import com.yunji.entity.dto.ICommonDeviceInfo;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

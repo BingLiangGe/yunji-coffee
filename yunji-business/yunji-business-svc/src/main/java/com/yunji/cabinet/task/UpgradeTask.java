@@ -5,7 +5,7 @@ import com.yunji.cabinet.bo.UpgradeInfoListBO;
 import com.yunji.cabinet.bo.UpgradeTaskListBO;
 import com.yunji.cabinet.domain.UpgradeInfoDO;
 import com.yunji.cabinet.domain.UpgradeTaskDO;
-import com.yunji.cabinet.engine.UpgradeTaskEngine;
+import com.yunji.cabinet.context.engine.UpgradeTaskEngine;
 import com.yunji.cabinet.enums.UpgradeTaskStatus;
 import com.yunji.cabinet.service.IUpgradeInfoService;
 import com.yunji.cabinet.service.IUpgradeTaskService;

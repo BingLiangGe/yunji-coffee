@@ -1,5 +1,6 @@
 package com.yunji.order.service;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.yunji.common.utils.ConvertDataUtil;
 import com.yunji.order.bo.*;
@@ -10,8 +11,10 @@ import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
 import com.yunji.order.domain.OrderOrdinalDO;
 import com.yunji.order.dto.OrderPageDTO;
+import com.yunji.order.dto.TerminalOrderListParam;
+import com.yunji.order.emuns.OrderStatusEnum;
+import com.yunji.order.vo.TerminalOrderDetailVO;
 import com.yunji.product.bo.ProductOrderBO;
-import org.apache.commons.compress.utils.Lists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -138,5 +141,25 @@ public class OrderService {
 
     public List<String> getOrderNamesByOrderId(Long orderId) {
         return orderDetailDao.getNamesByOrderId(orderId);
+    }
+
+    public List<TerminalOrderDetailVO> terminalOrderList(TerminalOrderListParam param) {
+        param.setOrderStatusList(Lists.newArrayList(OrderStatusEnum.PAY_SUCCESS.getCode(), OrderStatusEnum.READY.getCode()));
+        List<TerminalOrderDetailVO> tdList = Lists.newArrayList();
+        Map<Long, OrderDO> orderMap = ConvertDataUtil.getDataMap(() -> orderDao.terminalOrderList(param), OrderDO::getOrderId);
+        if (orderMap.isEmpty())
+            return tdList;
+        List<OrderDetailDO> detailDOS = orderDetailDao.getListByOds(Lists.newArrayList(orderMap.keySet()));
+        for (OrderDetailDO detailDO : detailDOS) {
+            OrderDO orderDO = orderMap.get(detailDO.getOrderId());
+            if (orderDO != null) {
+                TerminalOrderDetailVO td = new TerminalOrderDetailVO(orderDO.getPickupNo());
+                td.setOrderStatus(orderDO.getOrderStatus());
+                td.setOrderStatusDesc(OrderStatusEnum.get(orderDO.getOrderStatus()));
+                td.setOptionAttrs(detailDO.getOptionAttrs());
+                tdList.add(td);
+            }
+        }
+        return tdList;
     }
 }

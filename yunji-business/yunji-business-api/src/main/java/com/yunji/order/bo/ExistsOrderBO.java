@@ -17,4 +17,5 @@ public class ExistsOrderBO {
     private List<Integer> statusList;
     private Integer orderStatus;
     private Long containerId;
+    private Long memberId;
 }

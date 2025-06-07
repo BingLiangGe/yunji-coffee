@@ -16,7 +16,7 @@ import com.yunji.cabinet.vo.DeviceEventVO;
 import com.yunji.common.base.response.Response;
 import com.yunji.common.base.response.ResponseHelper;
 import com.yunji.common.utils.ExcelUtil;
-import com.yunji.coffee.entity.dto.ICommonDeviceInfo;
+import com.yunji.entity.dto.ICommonDeviceInfo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;

@@ -6,6 +6,7 @@ import lombok.Data;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import java.util.Set;
 
 /**
  * @author : peter-zhu
@@ -23,4 +24,7 @@ public class OrderDetailDTO {
     @ApiModelProperty("商品数量")
     @NotNull(message = "商品数量不能为空")
     private Integer productNum;
+
+    @ApiModelProperty(value = "口味数组(给optionAttrCode)")
+    private Set<String> optionAttrCodes;
 }

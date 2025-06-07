@@ -11,7 +11,7 @@ import com.yunji.cabinet.domain.DeviceBindDO;
 import com.yunji.cabinet.domain.DeviceEventDO;
 import com.yunji.cabinet.dto.CabinetActivateDTO;
 import com.yunji.cabinet.dto.DeviceBindDTO;
-import com.yunji.cabinet.engine.CabinetInitData;
+import com.yunji.cabinet.context.convert.CabinetInitData;
 import com.yunji.cabinet.params.DeviceEventParam;
 import com.yunji.cabinet.service.IBindCodeService;
 import com.yunji.cabinet.service.ICabinetService;

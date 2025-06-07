@@ -1,15 +1,9 @@
 package com.yunji.order.context.validate;
 
-import com.yunji.cabinet.device.DeviceInfoCache;
-import com.yunji.common.exception.ServiceException;
-import com.yunji.common.utils.JsonUtil;
-import com.yunji.coffee.entity.dto.DeviceCellDetailDTO;
-import com.yunji.coffee.entity.dto.ICommonDeviceDetail;
 import com.yunji.order.domain.OrderDetailDO;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author : peter-zhu
@@ -20,26 +14,7 @@ import java.util.stream.Collectors;
 public class OrderValidate {
 
     public static void orderPayValidate(String imei, List<OrderDetailDO> orderDetails) {
-        List<ICommonDeviceDetail> detailList = DeviceInfoCache.getInfo(imei).getDetailList();
-        Map<Long, Integer> numMap = detailList.stream().map(a -> {
-            DeviceCellDetailDTO cellDetail = a.getCellDetail();
-            int num = cellDetail.getProductNums();
-            log.debug("orderPayValidate cellDetail :{} ",JsonUtil.toJsonString(a));
-            num = num > 1 ? num - 1 : num;
-            cellDetail.setProductNums(num);
-            return cellDetail;
-        }).collect(Collectors.groupingBy(DeviceCellDetailDTO::getProductId,
-                Collectors.summingInt(DeviceCellDetailDTO::getProductNums)));
-        log.info("orderPayValidate 计算出的结果:{} ", JsonUtil.toJsonString(numMap));
-        for (OrderDetailDO orderDetail : orderDetails) {
-            Integer pNum = numMap.get(orderDetail.getProductId());
-            if (orderDetail.getProductNums() > pNum) {
-                String errorMsg = "支付失败,订单号:" + orderDetail.getOrderCode() + ",商品:" + orderDetail.getProductName()
-                        + "数量不够,购买数量" + orderDetail.getProductNums() + "实际设备数量" + pNum;
-                log.error(errorMsg);
-                throw new ServiceException(errorMsg);
-            }
-        }
+
     }
 
 //    public static void main(String[] args) {

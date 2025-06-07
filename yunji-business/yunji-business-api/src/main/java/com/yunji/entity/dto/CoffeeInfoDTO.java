@@ -1,6 +1,5 @@
-package com.yunji.coffee.entity.dto;
+package com.yunji.entity.dto;
 
-import com.yunji.cabinet.context.calculate.CabinetCalculate;
 import lombok.Data;
 
 import java.util.ArrayList;
@@ -33,13 +32,13 @@ public class CoffeeInfoDTO extends DeviceInfoDTO implements ICommonDeviceInfo{
                 }
 
                 @Override
-                public DeviceCellDetailDTO getCellDetail() {
-                    return CabinetCalculate.getEventQuantity(CoffeeInfoDTO.this.getImei(),infoDTO.getDistance(),infoDTO.getOrdinal());
+                public Integer getMotorStatus() {
+                    return infoDTO.getMotorStatus();
                 }
 
                 @Override
-                public Integer getMotorStatus() {
-                    return infoDTO.getMotorStatus();
+                public Integer getProductNums() {
+                    return 0;
                 }
             };
             detailList.add(deviceDetail);

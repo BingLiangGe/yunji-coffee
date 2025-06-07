@@ -6,14 +6,17 @@ import com.yunji.common.base.response.Response;
 import com.yunji.common.base.response.ResponseHelper;
 import com.yunji.order.business.OrderBusiness;
 import com.yunji.order.dto.OrderCreateDTO;
+import com.yunji.order.dto.TerminalOrderListParam;
 import com.yunji.order.emuns.OrderSourceEnum;
 import com.yunji.order.vo.CreateOrderVO;
+import com.yunji.order.vo.TerminalOrderDetailVO;
 import com.yunji.product.business.ProductBusiness;
 import com.yunji.product.domain.ProductOptionDO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.List;
@@ -52,6 +55,12 @@ public class TerminalController {
     public Response<CreateOrderVO> createOrder(@Valid @RequestBody OrderCreateDTO dto) {
         dto.setOrderSource(OrderSourceEnum.TERMINAL.getCode());
         return ResponseHelper.success(orderBusiness.createOrder(dto));
+    }
+
+    @ApiOperation("设备端订单列表")
+    @PostMapping(value = "/terminalOrderList")
+    public Response<List<TerminalOrderDetailVO>> terminalOrderList(@Valid @RequestBody TerminalOrderListParam param) {
+        return ResponseHelper.success(orderBusiness.terminalOrderList(param));
     }
 
     @ApiOperation("取餐")

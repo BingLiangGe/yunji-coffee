@@ -24,7 +24,7 @@ import com.yunji.cabinet.dto.CabinetDTO;
 import com.yunji.cabinet.dto.device.CabinetCargoInfoDTO;
 import com.yunji.cabinet.dto.device.DeviceCommandDTO;
 import com.yunji.cabinet.dto.device.DeviceEventDTO;
-import com.yunji.cabinet.engine.generate.CabinetDataCodeGenerate;
+import com.yunji.cabinet.context.generate.CabinetDataCodeGenerate;
 import com.yunji.cabinet.enums.*;
 import com.yunji.cabinet.service.*;
 import com.yunji.cabinet.service.impl.DeviceService;

@@ -17,9 +17,9 @@ import com.yunji.common.model.cache.CabinetCacheDTO;
 import com.yunji.common.model.cache.ContainerTypeCacheDTO;
 import com.yunji.common.utils.ConvertDataUtil;
 import com.yunji.common.utils.JsonUtil;
-import com.yunji.coffee.entity.bo.CommonDeviceInfoBO;
-import com.yunji.coffee.entity.dto.CoffeeDetailInfoDTO;
-import com.yunji.coffee.entity.dto.CoffeeInfoDTO;
+import com.yunji.entity.bo.CommonDeviceInfoBO;
+import com.yunji.entity.dto.CoffeeDetailInfoDTO;
+import com.yunji.entity.dto.CoffeeInfoDTO;
 import com.yunji.order.dto.OrderOrdinalDTO;
 import org.springframework.stereotype.Component;
 

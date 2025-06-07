@@ -3,9 +3,8 @@ package com.yunji.cabinet.device;
 import com.yunji.common.exception.device.DeviceErrorEnum;
 import com.yunji.common.exception.device.DeviceException;
 import com.yunji.common.utils.JsonUtil;
-import com.yunji.coffee.entity.dto.CoffeeInfoDTO;
-import com.yunji.coffee.entity.dto.ICommonDeviceDetail;
-import com.yunji.coffee.entity.dto.WipeDeviceInfoDTO;
+import com.yunji.entity.dto.CoffeeInfoDTO;
+import com.yunji.entity.dto.ICommonDeviceDetail;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
@@ -27,11 +26,7 @@ public class DeviceSpinService {
         if (status == null)
             throw new DeviceException(DeviceErrorEnum.CHECKED_202507, imei);
 
-        if (status instanceof WipeDeviceInfoDTO) {
-            WipeDeviceInfoDTO b = (WipeDeviceInfoDTO) status;
-            if (b.getInLimitStatus().equals(0) || b.getLockStatus().equals(0))
-                throw new DeviceException(DeviceErrorEnum.CHECKED_202507, imei);
-        } else if (status instanceof CoffeeInfoDTO) {
+      if (status instanceof CoffeeInfoDTO) {
             CoffeeInfoDTO b = (CoffeeInfoDTO) status;
             if (b.getLockStatus().equals(0)) {
                 throw new DeviceException(DeviceErrorEnum.CHECKED_202507, imei);
@@ -45,11 +40,7 @@ public class DeviceSpinService {
         if (status == null)
             throw new DeviceException(DeviceErrorEnum.CHECKED_202507, imei);
 
-        if (status instanceof WipeDeviceInfoDTO) {
-            WipeDeviceInfoDTO b = (WipeDeviceInfoDTO) status;
-            if (b.getInLimitStatus().equals(0) || b.getLockStatus().equals(0))
-                throw new DeviceException(DeviceErrorEnum.CHECKED_202507, imei);
-        } else if (status instanceof CoffeeInfoDTO) {
+      if (status instanceof CoffeeInfoDTO) {
             CoffeeInfoDTO b = (CoffeeInfoDTO) status;
             if (b.getLockStatus().equals(0)) {
                 throw new DeviceException(DeviceErrorEnum.CHECKED_202507, imei);
@@ -67,10 +58,7 @@ public class DeviceSpinService {
         return spinGet(imei, a -> {
             if (a == null)
                 return false;
-            if (a instanceof WipeDeviceInfoDTO) {
-                WipeDeviceInfoDTO b = (WipeDeviceInfoDTO) a;
-                return b.getInLimitStatus().equals(1) && b.getLockStatus().equals(1);
-            } else if (a instanceof CoffeeInfoDTO) {
+            if (a instanceof CoffeeInfoDTO) {
                 CoffeeInfoDTO b = (CoffeeInfoDTO) a;
                 return b.getLockStatus().equals(1);
                 //  log.info("getStatus CoffeeInfoDTO {}", JsonUtil.toJsonString(b));

@@ -9,5 +9,6 @@ public class PrefixConstant {
     public static final String CABINET_MAINTAIN = "MAI";
     // 取货
     public static final String CABINET_TAKE_DELIVERY = "CTD";
-
+    // 订单取餐码
+    public static final String ORDER_PICK_UP = "ORDER_PICK_UP";
 }

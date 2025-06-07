@@ -249,10 +249,11 @@ public class OrderDO extends BaseDO implements Serializable {
     private Date closedTime;
 
     //--------咖啡机字段----------
-
     @ApiModelProperty("取餐号")
     private String pickupNo;
 
+    @ApiModelProperty("订单来源")
+    private Integer orderSource;
     //--------咖啡机字段----------
 
     @TableField(exist = false)

@@ -1,16 +1,14 @@
 package com.yunji.cabinet.device;
 
 import com.yunji.common.exception.ServiceException;
-import com.yunji.coffee.entity.dto.CoffeeInfoDTO;
-import com.yunji.coffee.entity.dto.WipeDeviceInfoDTO;
+import com.yunji.entity.dto.CoffeeInfoDTO;
 import lombok.Getter;
 
 import java.util.Objects;
 
 @Getter
 public enum ContainerTypeEnum {
-    COFFEE("coffee-060", "CoffeeDeviceFacService", false, CoffeeInfoDTO.class),
-    WIPE("wet-wipe-030-b", "WipeDeviceFacService", true, WipeDeviceInfoDTO.class);
+    COFFEE("coffee-060", "CoffeeDeviceFacService", false, CoffeeInfoDTO.class);
 
     private final String typeCode;
     private final String typeService;

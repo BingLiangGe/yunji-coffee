@@ -110,12 +110,6 @@ public class AppCabinetController extends BaseController {
         return ResponseHelper.success("更换成功");
     }
 
-    @ApiOperation("检测电压/电量")
-    @GetMapping("/checkVolt/{qrcode}")
-    public Response<?> checkVolt(@PathVariable("qrcode") String qrcode) {
-        return ResponseHelper.success(cabinetBusiness.checkVolt(qrcode));
-    }
-
     @ApiOperation("获取检测数量")
     @GetMapping("/monitorQuantity")
     public Response<List<CabinetCargoInfoDTO>> monitorQuantity(@RequestParam("maintainCode") String maintainCode,@RequestParam("imei") String imei) {

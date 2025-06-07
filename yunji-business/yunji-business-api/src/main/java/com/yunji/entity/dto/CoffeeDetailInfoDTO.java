@@ -1,4 +1,4 @@
-package com.yunji.coffee.entity.dto;
+package com.yunji.entity.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
