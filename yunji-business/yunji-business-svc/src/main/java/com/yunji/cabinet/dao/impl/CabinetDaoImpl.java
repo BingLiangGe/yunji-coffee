@@ -7,9 +7,11 @@ import com.yunji.base.bo.ChangeBindBO;
 import com.yunji.cabinet.bo.*;
 import com.yunji.cabinet.dao.ICabinetDao;
 import com.yunji.cabinet.domain.ContainerDO;
+import com.yunji.cabinet.enums.UseStatus;
 import com.yunji.cabinet.mapper.CabinetMapper;
 import com.yunji.cabinet.params.SpecificUpgradeCabinetParam;
 import com.yunji.common.base.BaseDaoImpl;
+import com.yunji.common.enums.business.OnlineStatus;
 import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.storage.dto.StorageFiledDTO;
 import org.springframework.stereotype.Repository;
@@ -127,8 +129,8 @@ public class CabinetDaoImpl extends BaseDaoImpl<CabinetMapper, ContainerDO> impl
                 //.in(BeanUtils.isNotNull(bo.getChipTypeList()), CabinetDO::getChipType, bo.getChipTypeList())
                 .in(BeanUtils.isNotNull(bo.getExistContainerIds()), ContainerDO::getContainerId, bo.getExistContainerIds())
                 .notIn(BeanUtils.isNotNull(bo.getIgnoreContainerIds()), ContainerDO::getContainerId, bo.getIgnoreContainerIds())
-                .and(BeanUtils.isNotNull(bo.getChipTypeList()),w ->
-                        bo.getChipTypeList().forEach(a-> w.like(ContainerDO::getVersion,'-'+a+'-').or())
+                .and(BeanUtils.isNotNull(bo.getChipTypeList()), w ->
+                        bo.getChipTypeList().forEach(a -> w.like(ContainerDO::getVersion, '-' + a + '-').or())
                 )
                 .orderByDesc(ContainerDO::getCreateTime));
     }
@@ -145,8 +147,8 @@ public class CabinetDaoImpl extends BaseDaoImpl<CabinetMapper, ContainerDO> impl
                 .in(BeanUtils.isNotNull(bo.getSiteIds()), ContainerDO::getSiteId, bo.getSiteIds())
                 .in(BeanUtils.isNotNull(bo.getVersionList()), ContainerDO::getVersion, bo.getVersionList())
 //                .in(BeanUtils.isNotNull(bo.getChipTypeList()), CabinetDO::getChipType, bo.getChipTypeList())
-                .and(BeanUtils.isNotNull(bo.getChipTypeList()),w ->
-                        bo.getChipTypeList().forEach(a-> w.like(ContainerDO::getVersion,'-'+a+'-').or())
+                .and(BeanUtils.isNotNull(bo.getChipTypeList()), w ->
+                        bo.getChipTypeList().forEach(a -> w.like(ContainerDO::getVersion, '-' + a + '-').or())
                 )
                 .orderByDesc(ContainerDO::getCreateTime));
     }
@@ -178,6 +180,14 @@ public class CabinetDaoImpl extends BaseDaoImpl<CabinetMapper, ContainerDO> impl
     public String getImeiById(Long id) {
         return Optional.fromNullable(getById(id))
                 .transform(ContainerDO::getChipImei).orNull();
+    }
+
+    @Override
+    public List<ContainerDO> getAviableList() {
+        return lambdaQuery().select(ContainerDO::getContainerId, ContainerDO::getContainerName, ContainerDO::getContainerAddress,
+                        ContainerDO::getLongitude, ContainerDO::getLatitude)
+                .eq(ContainerDO::getUseStatus, UseStatus.ENABLE.getCode())
+                .eq(ContainerDO::getOnlineStatus, OnlineStatus.ONLINE.getCode()).list();
     }
 
     private static LambdaQueryWrapper<ContainerDO> queryBoBuild(CabinetSelectQueryBo bo) {

@@ -25,6 +25,7 @@ import com.yunji.cabinet.enums.CabinetScanActionEnums;
 import com.yunji.cabinet.enums.CellStatus;
 import com.yunji.cabinet.enums.LackStatus;
 import com.yunji.cabinet.enums.UseStatus;
+import com.yunji.cabinet.params.AppContainerListParam;
 import com.yunji.cabinet.params.SpecificUpgradeCabinetParam;
 import com.yunji.cabinet.service.ICabinetCellService;
 import com.yunji.cabinet.service.ICabinetService;
@@ -32,14 +33,10 @@ import com.yunji.cabinet.service.ICabinetSiteService;
 import com.yunji.cabinet.service.ICabinetTemplateService;
 import com.yunji.cabinet.service.impl.ContainerCycleService;
 import com.yunji.cabinet.service.impl.DeviceService;
-import com.yunji.cabinet.service.impl.FillCargoInfoService;
-import com.yunji.cabinet.service.impl.MaintainService;
 import com.yunji.cabinet.vo.CabinetCycleVO;
 import com.yunji.cabinet.vo.ContainerProductDetailVO;
 import com.yunji.cabinet.vo.ContainerProductVO;
 import com.yunji.cabinet.vo.SpecificUpgradeCabinetVO;
-import com.yunji.entity.bo.CommonDeviceInfoBO;
-import com.yunji.entity.dto.ICommonDeviceInfo;
 import com.yunji.common.base.BaseBusiness;
 import com.yunji.common.cache.LockUtil;
 import com.yunji.common.constant.LockCacheConstant;
@@ -59,6 +56,9 @@ import com.yunji.common.utils.DecimalUtils;
 import com.yunji.common.utils.RandomUtils;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.common.utils.bean.BeanUtils;
+import com.yunji.coupon.vo.AppContainerVO;
+import com.yunji.entity.bo.CommonDeviceInfoBO;
+import com.yunji.entity.dto.ICommonDeviceInfo;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.product.bo.ProductAgentSelectQueryBO;
 import com.yunji.product.domain.ProductAgentDO;
@@ -68,7 +68,11 @@ import com.yunji.storage.dto.StorageFiledDTO;
 import com.yunji.storage.dto.StorageProductDTO;
 import com.yunji.storage.event.StorageQuantityEvent;
 import com.yunji.system.context.SystemContext;
+import com.yunji.system.context.SystemUtil;
 import com.yunji.system.service.TokenService;
+import org.redisson.api.GeoEntry;
+import org.redisson.api.GeoUnit;
+import org.redisson.api.RGeo;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -124,13 +128,6 @@ public class CabinetBusiness extends BaseBusiness {
     @Resource
     private DeviceService deviceService;
 
-    @Resource
-    private MaintainService maintainService;
-
-    @Resource
-    private FillCargoInfoService fillCargoInfoService;
-
-
     public void handleParam(StorageFiledDTO param) {
         LoginInfo user = tokenService.getUser();
         Long belongId = user.getBelongId();
@@ -171,7 +168,6 @@ public class CabinetBusiness extends BaseBusiness {
         if (BeanUtils.isNull(templateId)) {
             return;
         }
-
         CabinetTemplateBO template = templateService.select(templateId);
         Assert.isTrue(BeanUtils.isNotNull(template), "未找到模板信息");
         cabinet.setTemplateName(template.getCabinetTemplate().getTemplateName());
@@ -846,6 +842,28 @@ public class CabinetBusiness extends BaseBusiness {
 
     public String getImeiByQrcode(String qrcode) {
         return cabinetService.getImeiByQrcode(qrcode);
+    }
+
+    private static final String CONTAINER_LOCATION = "CONTAINER_LOCATION";
+    public List<AppContainerVO> getPointList(AppContainerListParam param) {
+        RGeo<Long> geo = SystemUtil.redisson.getGeo(CONTAINER_LOCATION);
+        long currentId = -1L;
+        geo.add(new GeoEntry(param.getLongitude(), param.getLatitude(), currentId));
+        List<ContainerDO> list = cabinetService.getAviableList();
+        List<AppContainerVO> distances = Lists.newArrayList();
+        for (ContainerDO ct : list) {
+            geo.add(new GeoEntry(ct.getLongitude(), ct.getLatitude(), ct.getContainerId()));
+            Double dist = geo.dist(currentId, ct.getContainerId(), GeoUnit.METERS);
+            if (dist != null) {
+                AppContainerVO vo = new AppContainerVO(dist.intValue(), ct.getLatitude(), ct.getLongitude());
+                vo.setContainerId(ct.getContainerId());
+                vo.setContainerName(ct.getContainerName());
+                vo.setContainerAddress(ct.getContainerAddress());
+                distances.add(vo);
+            }
+        }
+        distances.sort(Comparator.comparingInt(AppContainerVO::getDistance));
+        return distances;
     }
 }
 

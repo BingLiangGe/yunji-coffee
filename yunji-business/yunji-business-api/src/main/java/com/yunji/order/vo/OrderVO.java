@@ -35,7 +35,7 @@ public class OrderVO {
     @ApiModelProperty("优惠券折扣总金额")
     private BigDecimal couponAmount;
 
-    @ApiModelProperty("订单状态 (0:待支付;1:支付中;2:支付成功;3:已完成;-1:已关闭;)")
+    @ApiModelProperty("订单状态 (0:待支付;2:等待中;3:待取餐;4:已完成;-1:已关闭;)")
     private Integer orderStatus;
 
     @ApiModelProperty("订单状态描述")
@@ -60,6 +60,11 @@ public class OrderVO {
     @ApiModelProperty("订单明细")
     private List<OrderDetailVO> detailList;
 
-    @ApiModelProperty("退款数量")
+    @ApiModelProperty("第二个second是数量 第一个参数(first)是状态:APPLYING(0, \"申请中\"),\n" +
+            "REJECTED(-1, \"不通过\"),\n" +
+            "REFUNDING(1, \"退款中\"),\n" +
+            "REFUNDED(2, \"已退款\"),\n" +
+            "FAILED(-2, \"退款失败\"),\n" +
+            "CANCELED(-3, \"已取消\");")
     List<Pair<Integer, Integer>> refundStatusNums;
 }

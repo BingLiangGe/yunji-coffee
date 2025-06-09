@@ -27,6 +27,8 @@ import com.yunji.order.service.OrderService;
 import com.yunji.order.vo.CreateOrderVO;
 import com.yunji.order.vo.OrderVO;
 import com.yunji.order.wechat.WechatCallbackDTO;
+import com.yunji.product.business.ProductBusiness;
+import com.yunji.product.domain.ProductOptionDO;
 import com.yunji.common.trade.entity.dto.WechatPrePayDTO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -54,6 +56,9 @@ public class AppOrderController extends BaseController {
 
     @Resource
     private OrderService orderService;
+
+    @Resource
+    private ProductBusiness productBusiness;
 
     @ApiOperation("同步历史订单")
     @GetMapping("/syncHistoryOrder")
@@ -138,6 +143,11 @@ public class AppOrderController extends BaseController {
         return ResponseHelper.success();
     }
 
+    @ApiOperation("根据某个商品获取口味列表")
+    @GetMapping("/getProductOption/{productId}")
+    public Response<List<ProductOptionDO>> getProductOption(@PathVariable("productId") Long productId) {
+        return ResponseHelper.success(productBusiness.getProductOption(productId));
+    }
 //    @Resource
 //    private WechatPayable payable;
 //

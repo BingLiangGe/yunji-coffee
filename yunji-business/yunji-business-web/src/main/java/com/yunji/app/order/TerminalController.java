@@ -39,8 +39,8 @@ public class TerminalController {
     private OrderBusiness orderBusiness;
 
     @ApiOperation("商品列表")
-    @GetMapping("/listContainerProduct/{qrCode}")
-    public Response<ContainerProductVO> listContainerProduct(@PathVariable("qrCode") String qrCode) {
+    @GetMapping("/listProduct/{qrCode}")
+    public Response<ContainerProductVO> listProduct(@PathVariable("qrCode") String qrCode) {
         return ResponseHelper.success(cabinetBusiness.getContainerProductByQr(qrCode));
     }
 
@@ -58,8 +58,8 @@ public class TerminalController {
     }
 
     @ApiOperation("设备端订单列表")
-    @PostMapping(value = "/terminalOrderList")
-    public Response<List<TerminalOrderDetailVO>> terminalOrderList(@Valid @RequestBody TerminalOrderListParam param) {
+    @PostMapping(value = "/orderList")
+    public Response<List<TerminalOrderDetailVO>> orderList(@Valid @RequestBody TerminalOrderListParam param) {
         return ResponseHelper.success(orderBusiness.terminalOrderList(param));
     }
 
