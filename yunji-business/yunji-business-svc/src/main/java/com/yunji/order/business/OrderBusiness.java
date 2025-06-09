@@ -21,6 +21,7 @@ import com.yunji.common.model.cache.CabinetCacheDTO;
 import com.yunji.common.model.cache.ProductAgentCacheDTO;
 import com.yunji.common.model.cache.ProductBelongCacheDTO;
 import com.yunji.common.model.cache.ProductCacheDTO;
+import com.yunji.common.trade.entity.bo.PayBO;
 import com.yunji.common.trade.entity.bo.QrCodePayBO;
 import com.yunji.common.trade.enums.PayMode;
 import com.yunji.common.trade.factory.TradePaymentsFactory;
@@ -51,7 +52,6 @@ import com.yunji.order.domain.OrderScaleDO;
 import com.yunji.order.dto.*;
 import com.yunji.order.dto.cmd.OrderCancelCommandDTO;
 import com.yunji.order.dto.cmd.OrderCreateCommandDTO;
-import com.yunji.order.dto.cmd.OrderPaidCommandDTO;
 import com.yunji.order.emuns.*;
 import com.yunji.order.service.OrderScaleService;
 import com.yunji.order.service.OrderService;
@@ -60,10 +60,10 @@ import com.yunji.order.vo.CreateOrderVO;
 import com.yunji.order.vo.OrderDetailVO;
 import com.yunji.order.vo.OrderVO;
 import com.yunji.order.vo.TerminalOrderDetailVO;
-import com.yunji.order.wechat.WechatCallbackDTO;
-import com.yunji.order.wechat.WechatTrade;
+import com.yunji.common.trade.entity.dto.WechatPrePayDTO;
 import com.yunji.product.cache.ProductCache;
 import com.yunji.system.context.SystemContext;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -71,11 +71,9 @@ import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -144,7 +142,7 @@ public class OrderBusiness extends BaseBusiness {
         return createOrderVO;
     }
 
-    public WechatTrade pay(Long orderId) {
+    public WechatPrePayDTO pay(Long orderId) {
         OrderDO order = orderService.getOrderById(orderId);
         ServiceException.throwException(order == null, "订单不存在");
         DeviceCommandEngine.validateOnline(order.getChipImei());
@@ -158,12 +156,12 @@ public class OrderBusiness extends BaseBusiness {
                 String openId = SystemContext.getUser().getOpenId();
                 logs.info("【微信购买】用户微信OpenId:{}，交易金额{}分,订单号：{}", openId, amount, order.getOrderId());
                 List<String> productNames = orderDetails.stream().map(OrderDetailDO::getProductName).collect(Collectors.toList());
-                PayableBO wechat = new PayableBO(openId, order.getOrderCode(), Joiner.on(',').join(productNames), amount);
-                WechatTrade wechatTrade = wechatBusiness.createTrade(wechat);
-                ServiceException.throwException(wechatTrade == null, "微信交易失败");
+                PayBO wechat = new PayBO(order.getOrderCode(), Joiner.on(',').join(productNames), BigDecimal.valueOf(amount),openId);
+                WechatPrePayDTO wechatPrePayDTO =TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).pay(wechat,PayMode.getPrepayClass(PayMode.WECHAT.getCode()));
+                ServiceException.throwException(wechatPrePayDTO == null, "微信交易失败");
                 //OrderStateMachine.statusChange(new OrderCommandDTO(order, OrderStatusEnum.PAID));
                 GuavaEventBus.post(new SellProductNoticeEvent(SystemContext.getUser(), orderId));
-                return wechatTrade;
+                return wechatPrePayDTO;
             }
             return null;
         } catch (Exception e) {
@@ -172,21 +170,6 @@ public class OrderBusiness extends BaseBusiness {
         } finally {
             LockUtil.unlock(LockCacheConstant.ORDER_LOCK + orderId);
         }
-    }
-
-    public Map<String, Object> paidCallback(HttpServletRequest request) {
-        WechatCallbackDTO rs = wechatBusiness.payCallback(request);
-        if (rs.isSuccess()) {
-            OrderDO order = orderService.getOrderByCode(rs.getTradeCode());
-            boolean lock = LockUtil.tryLock(LockCacheConstant.ORDER_LOCK + order.getOrderId(), 20, 60);
-            try {
-                if (lock)
-                    OrderStateMachine.statusChange(new OrderPaidCommandDTO(order, OrderStatusEnum.PAY_SUCCESS, rs));
-            } finally {
-                LockUtil.unlock(LockCacheConstant.ORDER_LOCK + order.getOrderId());
-            }
-        }
-        return WechatBusiness.buildSuccess();
     }
 
     public void cancelOrder(Long orderId, OrderCancelTypeEnum closeTypeEnum) {

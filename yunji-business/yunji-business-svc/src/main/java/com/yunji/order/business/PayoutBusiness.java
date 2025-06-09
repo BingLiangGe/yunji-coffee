@@ -12,13 +12,16 @@ import com.yunji.common.enums.common.UserType;
 import com.yunji.common.exception.ServiceException;
 import com.yunji.common.model.domain.SiteDO;
 import com.yunji.common.model.dto.LoginInfo;
+import com.yunji.common.trade.context.constant.PayCode;
+import com.yunji.common.trade.entity.bo.TransferBO;
+import com.yunji.common.trade.entity.dto.ApiResponseDTO;
+import com.yunji.common.trade.factory.TradePaymentsFactory;
 import com.yunji.common.utils.StringUtils;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.order.ali.AliPayoutRespDTO;
 import com.yunji.order.bo.GetAuditApplyBO;
 import com.yunji.order.bo.PayableBO;
-import com.yunji.order.business.remote.AlibabaPayable;
 import com.yunji.order.context.builder.PayoutBuilder;
 import com.yunji.order.context.convert.PayoutConvert;
 import com.yunji.order.context.convert.TradeConvert;
@@ -61,8 +64,6 @@ public class PayoutBusiness extends BaseBusiness {
     private PayoutService payoutService;
     @Resource
     private TradeService tradeService;
-    @Resource
-    private AlibabaPayable alibabaPayable;
 
     private static final String PAYOUT_MESSAGE = "{}用户已提现{}元";
 
@@ -190,16 +191,21 @@ public class PayoutBusiness extends BaseBusiness {
         String content = StringUtils.format(PAYOUT_MESSAGE, payoutDO.getPayoutRealName(), amount);
         PayableBO payable = new PayableBO(payoutDO.getPayoutAccount(), payoutDO.getPayoutCode(), content, payoutDO.getPayoutRealName(),
                 amount.multiply(new BigDecimal("100")).longValue(), amount);
-        AliPayoutRespDTO rs = alibabaPayable.payoutTrade(payable);
-        update.setPayCode(rs.getAlipayOrderNo());
-        update.setPayTime(TimeUtils.parseDate(rs.getTime()));
-        if (rs.isSuccess()) {
+        TransferBO transferBO = TransferBO.builder().transferNO(payoutDO.getPayoutCode())
+                .payee(payable.getRealName())
+                .payeeSign(payable.getOpenId())
+                .transferAmount(amount)
+                .transferRemark(content).build();
+        ApiResponseDTO response = TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).transfer(transferBO);
+        update.setPayCode(response.getApiCode());
+        update.setPayTime(TimeUtils.parseDate(response.getApiTime()));
+        if (response.isSuccess()) {
             update.setApplyStatus(PayoutStatusEnum.DEPOSIT.getCode());
         } else {
             belongService.updateAccount(BelongAmountModifyBO.builder().belongId(payoutDO.getBelongId()).frozenAmount(amount.negate())
                     .remainAmount(amount).build());
             update.setApplyStatus(PayoutStatusEnum.FAILURE.getCode());
-            update.setAuditRemark(rs.getErrorMsg());
+            update.setAuditRemark(response.getMessage());
         }
         return payoutService.updatePayout(update);
     }

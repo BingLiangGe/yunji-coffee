@@ -24,11 +24,12 @@ import com.yunji.common.trade.entity.bo.RefundBO;
 import com.yunji.common.trade.entity.bo.TransferBO;
 import com.yunji.common.trade.config.AlibabaPayConfig;
 import com.yunji.common.trade.entity.dto.AlipayTransferCallbackInfoDTO;
-import com.yunji.common.trade.entity.dto.PayDTO;
+import com.yunji.common.trade.entity.dto.ApiResponseDTO;
 import com.yunji.common.trade.entity.request.ApiCallbackRequest;
 import com.yunji.common.trade.factory.TradePaymentsFactory;
 import com.yunji.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +56,7 @@ public class AlipayPaymentService implements IPaymentEngine {
     private static final String QR_CODE_OFFLINE = "QR_CODE_OFFLINE";
 
     @Override
-    public PayDTO pay(PayBO bo) {
+    public <T> T pay(PayBO bo,Class<T> cls) {
         //        DefaultAlipayClient alipayClient = new DefaultAlipayClient(config.initConfig());
 //        AlipayTradeAppPayRequest request = new AlipayTradeAppPayRequest();
 //        AlipayTradeAppPayModel model = new AlipayTradeAppPayModel();
@@ -95,8 +96,8 @@ public class AlipayPaymentService implements IPaymentEngine {
     }
 
     @Override
-    public boolean transfer(TransferBO bo) {
-        AlipayFundTransUniTransferResponse response = null;
+    public ApiResponseDTO transfer(TransferBO bo) {
+        ApiResponseDTO dto;
         try {
             AlipayClient alipayClient = new DefaultAlipayClient(config.initConfig());
             AlipayFundTransUniTransferRequest request = new AlipayFundTransUniTransferRequest();
@@ -113,17 +114,22 @@ public class AlipayPaymentService implements IPaymentEngine {
             model.setPayeeInfo(payeeInfo);
             request.setBizModel(model);
             request.setNotifyUrl(config.noticeURLTransfer);
-            response = alipayClient.certificateExecute(request);
+            AlipayFundTransUniTransferResponse response = alipayClient.certificateExecute(request);
             log.info("AlipayPaymentService transfer AlipayFundTransUniTransferRequest:{},tradeNo{}", JsonUtil.toJsonString(request), bo.getTransferNO());
             log.info("AlipayPaymentService transfer AlipayFundTransUniTransferResponse:{},tradeNo{}", JsonUtil.toJsonString(response), bo.getTransferNO());
+            dto = ApiResponseDTO.builder().success(response.isSuccess())
+                    .tradeNo(response.getOutBizNo())
+                    .apiCode(response.getPayFundOrderId())
+                    .apiTime(response.getTransDate())
+                    .message(response.getSubMsg()).build();
         } catch (AlipayApiException e) {
             throw new ServiceException(e.getMessage());
         }
-        return true;
+        return dto;
     }
 
     @Override
-    public boolean refund(RefundBO bo) {
+    public ApiResponseDTO refund(RefundBO bo) {
         boolean result = false;
         try {
             AlipayClient alipayClient = new DefaultAlipayClient(config.initConfig());
@@ -132,7 +138,7 @@ public class AlipayPaymentService implements IPaymentEngine {
             model.setOutTradeNo(bo.getTradeNo());
             model.setRefundAmount(bo.getRefundAmount().toString());
             model.setRefundReason(bo.getRefundRemark());
-            if (bo.getRefundStatus().equals(1)) {
+            if (bo.getRefundMode().equals(0)) {
                 model.setOutRequestNo(bo.getRefundNo());
             }
             request.setBizModel(model);
@@ -143,7 +149,7 @@ public class AlipayPaymentService implements IPaymentEngine {
         } catch (AlipayApiException e) {
             throw new ServiceException(e.getMessage());
         }
-        return result;
+        return null;
     }
 
     @Override
@@ -155,11 +161,11 @@ public class AlipayPaymentService implements IPaymentEngine {
 
     @Override
     public boolean transferCallback(ApiCallbackRequest request) {
-        String requestBody = AlipayValidate.checkSignAndGetBody(request.getRequest(),config);
+        String requestBody = AlipayValidate.checkSignAndGetBody(request.getRequest(), config);
         try {
             JsonNode jsonNode = JsonUtil.getJsonNode(requestBody);
             AlipayTransferCallbackInfoDTO info = JsonUtil.readValue(jsonNode, AlipayTransferCallbackInfoDTO.class);
-            log.debug("AlipayPaymentService transferCallback info:{}",info);
+            log.debug("AlipayPaymentService transferCallback info:{}", info);
         } catch (IOException e) {
             throw new ServiceException(e.getMessage());
         }

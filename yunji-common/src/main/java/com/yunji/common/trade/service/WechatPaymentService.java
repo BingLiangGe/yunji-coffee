@@ -32,6 +32,7 @@ import com.yunji.common.utils.RandomUtils;
 
 import com.yunji.common.trade.config.WechatPayConfig;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -58,7 +59,7 @@ public class WechatPaymentService implements IPaymentEngine {
     private static final String REMUNERATION = "报酬说明";
 
     @Override
-    public PayDTO pay(PayBO payBO) {
+    public <T> T pay(PayBO payBO,Class<T> cls) {
         JsapiService service = new JsapiService.Builder().config(config.initConfig()).build();
         com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest request = new com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest();
         request.setAppid(config.appid);
@@ -70,7 +71,7 @@ public class WechatPaymentService implements IPaymentEngine {
         Payer payer = new Payer();
         payer.setOpenid(payBO.getUserSign());
         PrepayResponse response = null;
-        PayDTO dto = new PayDTO();
+        WechatPrePayDTO dto = new WechatPrePayDTO();
         try {
             response = service.prepay(request);
             log.info("WechatPaymentService Pay PrepayResponse：{}", JsonUtil.toJsonString(response));
@@ -87,7 +88,7 @@ public class WechatPaymentService implements IPaymentEngine {
         } catch (Exception e) {
             throw new ServiceException(e.getMessage());
         }
-        return dto;
+        return cls.cast(dto);
     }
 
     @Override
@@ -115,7 +116,7 @@ public class WechatPaymentService implements IPaymentEngine {
     }
 
     @Override
-    public boolean transfer(TransferBO bo) {
+    public ApiResponseDTO transfer(TransferBO bo) {
         RSAAutoCertificateConfig transferConfig = config.initConfig();
         String encryptName = transferConfig.createEncryptor().encrypt(bo.getPayee());
         WechatTransferRequest request = new WechatTransferRequest();
@@ -141,11 +142,11 @@ public class WechatPaymentService implements IPaymentEngine {
                 .build();
         AbstractHttpClient client = new DefaultHttpClientBuilder().config(transferConfig).build();
         HttpResponse<WechatTransferEntity> httpResponse = client.execute(httpRequest, WechatTransferEntity.class);
-        return true;
+        return null;
     }
 
     @Override
-    public boolean refund(RefundBO bo) {
+    public ApiResponseDTO refund(RefundBO bo) {
         com.wechat.pay.java.service.refund.RefundService service = new RefundService.Builder().config(config.initConfig()).build();
         AmountReq amount = new AmountReq();
         amount.setTotal(bo.getAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).longValue());
@@ -163,7 +164,7 @@ public class WechatPaymentService implements IPaymentEngine {
         } catch (Exception e) {
             throw new ServiceException(e.getMessage());
         }
-        return true;
+        return null;
     }
 
     @Override

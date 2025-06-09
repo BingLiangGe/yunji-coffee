@@ -1,5 +1,6 @@
-package com.yunji.order.wechat;
+package com.yunji.common.trade.entity.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 /**
@@ -14,12 +15,14 @@ import lombok.Data;
  * 2024-04-11 19:28:26      V1.0        HuaAo       新建类
  */
 @Data
-public class WechatTrade {
+public class WechatPrePayDTO  {
     private String nonceStr;
     private String packageStr;
-    private String timestamp;
-    private String sign;
-    private String prepay_id;
-    private String appId;
+    @JsonProperty("prepay_id")
+    private String prepayId;
     private String mchId;
+    private String appId;
+    private String signType;
+    private String paySign;
+    private String timestamp;
 }

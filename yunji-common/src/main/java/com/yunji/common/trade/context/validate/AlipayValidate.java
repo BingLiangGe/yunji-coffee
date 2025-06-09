@@ -1,13 +1,17 @@
 package com.yunji.common.trade.context.validate;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.support.config.FastJsonConfig;
 import com.alipay.api.AlipayApiException;
 import com.alipay.api.internal.util.AlipaySignature;
 import com.yunji.common.exception.ServiceException;
 import com.yunji.common.trade.config.AlibabaPayConfig;
+import com.yunji.common.trade.entity.dto.AlipayTransferCallbackDTO;
 import com.yunji.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -25,7 +29,9 @@ public class AlipayValidate {
             signVerified = AlipaySignature.rsaCertCheckV1(result, appPublicCert, "utf-8", "RSA2");
             log.error("支付宝回调参数:{}", JsonUtil.toJsonString(result));
             ServiceException.throwException(!signVerified, "验签失败!");
-        } catch (AlipayApiException e) {
+            AlipayTransferCallbackDTO dto = JSON.parseObject(request.getInputStream(), AlipayTransferCallbackDTO.class);
+            log.debug("fastJson转换:{}",dto);
+        } catch (AlipayApiException | IOException e) {
             throw new ServiceException(e.getMessage());
         }
         return result.get(CONTENT);

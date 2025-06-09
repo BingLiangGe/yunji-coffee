@@ -1,8 +1,10 @@
 package com.yunji.common.trade.enums;
 
 import com.yunji.common.exception.ServiceException;
+import com.yunji.common.trade.entity.dto.WechatPrePayDTO;
 import com.yunji.common.utils.bean.BeanUtils;
 import lombok.Getter;
+import org.apache.poi.ss.formula.functions.T;
 
 import java.util.Objects;
 
@@ -20,18 +22,20 @@ import java.util.Objects;
 
 @Getter
 public enum PayMode {
-    NOT_EXISTS(-1, "无",""),
-    PURSE(0, "余额支付",""),
-    WECHAT(1, "微信支付","WechatPaymentService"),
-    ALIPAY(2, "阿里支付","AlipayPaymentService");
+    NOT_EXISTS(-1, "无","", Class.class),
+    PURSE(0, "余额支付","",Class.class),
+    WECHAT(1, "微信支付","WechatPaymentService", WechatPrePayDTO.class),
+    ALIPAY(2, "阿里支付","AlipayPaymentService", Class.class);
     private final Integer code;
     private final String text;
     private final String service;
+    private final Class<?> prepayClass;
 
-    PayMode(Integer code, String text,String service) {
+    PayMode(Integer code, String text,String service,Class<?> typeClass) {
         this.code = code;
         this.text = text;
         this.service = service;
+        this.prepayClass = typeClass;
     }
 
     public static PayMode get(Integer code) {
@@ -53,5 +57,9 @@ public enum PayMode {
 
     public static String getText(Integer code) {
         return Objects.requireNonNull(get(code)).getText();
+    }
+
+    public static <T> Class<T>  getPrepayClass(Integer code) {
+        return (Class<T>) Objects.requireNonNull(get(code).getPrepayClass());
     }
 }

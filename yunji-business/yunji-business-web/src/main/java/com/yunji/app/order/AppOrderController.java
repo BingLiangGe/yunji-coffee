@@ -27,7 +27,7 @@ import com.yunji.order.service.OrderService;
 import com.yunji.order.vo.CreateOrderVO;
 import com.yunji.order.vo.OrderVO;
 import com.yunji.order.wechat.WechatCallbackDTO;
-import com.yunji.order.wechat.WechatTrade;
+import com.yunji.common.trade.entity.dto.WechatPrePayDTO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -106,7 +106,7 @@ public class AppOrderController extends BaseController {
     @ApiOperation("订单支付")
     @PostMapping("/pay/{orderId}")
     // @ApiImplicitParam(name = "tradeCode", value = "订单ID", dataType = "Integer", dataTypeClass = Integer.class)
-    public Response<WechatTrade> pay(@PathVariable @NotNull Long orderId) {
+    public Response<WechatPrePayDTO> pay(@PathVariable @NotNull Long orderId) {
         return ResponseHelper.success(orderBusiness.pay(orderId));
     }
 

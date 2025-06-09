@@ -142,15 +142,6 @@ public class RefundBusiness {
         RefundStateMachine.statusChange(new RefundRejectCommandDTO(refundService.getById(refundId), RefundStatusEnum.REJECTED, rejectReason));
     }
 
-    public Map<String, Object> refundCallback(HttpServletRequest request) {
-        WechatCallbackDTO rs = wechatBusiness.refundCallback(request);
-        if (rs.isSuccess()) {
-            RefundDO refundDO = refundService.getByCode(rs.getTradeCode());
-            RefundStateMachine.statusChange(
-                    new RefundFinishCommandDTO(refundDO, RefundStatusEnum.REFUNDED, rs));
-        }
-        return WechatBusiness.buildSuccess();
-    }
 
     public List<RefundDO> searchAuditRefund(GetAuditApplyBO bo) {
         return refundService.searchAuditRefund(bo);

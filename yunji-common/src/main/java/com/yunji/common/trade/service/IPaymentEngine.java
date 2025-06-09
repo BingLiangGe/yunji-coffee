@@ -1,23 +1,23 @@
 package com.yunji.common.trade.service;
 
 
-import com.alipay.api.AlipayApiException;
 import com.yunji.common.trade.entity.bo.PayBO;
 import com.yunji.common.trade.entity.bo.QrCodePayBO;
 import com.yunji.common.trade.entity.bo.RefundBO;
 import com.yunji.common.trade.entity.bo.TransferBO;
-import com.yunji.common.trade.entity.dto.PayDTO;
+import com.yunji.common.trade.entity.dto.ApiResponseDTO;
 import com.yunji.common.trade.entity.request.ApiCallbackRequest;
+import org.apache.poi.ss.formula.functions.T;
 
 public interface IPaymentEngine {
 
-    PayDTO pay(PayBO bo);
+    <T> T pay(PayBO bo,Class<T> cls);
 
     String qrcodePay(QrCodePayBO bo);
 
-    boolean transfer(TransferBO bo);
+    ApiResponseDTO transfer(TransferBO bo);
 
-    boolean refund(RefundBO bo);
+    ApiResponseDTO refund(RefundBO bo);
 
     boolean payCallback(ApiCallbackRequest request);
 

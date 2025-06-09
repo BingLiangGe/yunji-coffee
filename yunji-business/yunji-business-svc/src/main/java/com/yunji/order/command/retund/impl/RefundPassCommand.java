@@ -1,6 +1,10 @@
 package com.yunji.order.command.retund.impl;
 
 import com.yunji.common.model.dto.LoginInfo;
+import com.yunji.common.trade.entity.bo.RefundBO;
+import com.yunji.common.trade.entity.dto.ApiResponseDTO;
+import com.yunji.common.trade.enums.PayMode;
+import com.yunji.common.trade.factory.TradePaymentsFactory;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.order.bo.PayableBO;
 import com.yunji.order.business.WechatBusiness;
@@ -24,10 +28,16 @@ public class RefundPassCommand extends AbsRefundCommand<RefundPassCommandDTO, Bo
     public Boolean execute(RefundPassCommandDTO cmd) {
         RefundDO refundDO = cmd.getRefundDO();
         OrderDO order = orderService.getOrderById(refundDO.getOrderId());
-        WechatRefund wechatRefund = wechatBusiness.tradeRefund(
-                new PayableBO(order.getOrderCode(), refundDO.getRefundCode()
-                        , WechatBusiness.multiply100(order.getActualAmount()), WechatBusiness.multiply100(refundDO.getRefundAmount())));
-        boolean success = wechatRefund.isSuccess();
+        ApiResponseDTO response = TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).refund(
+                RefundBO.builder()
+                        .refundNo(refundDO.getRefundCode())
+                        .tradeNo(order.getOrderCode())
+                        .amount(order.getActualAmount())
+                        .refundAmount(refundDO.getRefundAmount())
+                        .refundMode(refundDO.getWholeRefund())
+                        .build()
+        );
+        boolean success = response.isSuccess();
         RefundDO update = new RefundDO();
         update.setAuditBackStock(cmd.getAuditBackStock());
         update.setRefundId(refundDO.getRefundId());
