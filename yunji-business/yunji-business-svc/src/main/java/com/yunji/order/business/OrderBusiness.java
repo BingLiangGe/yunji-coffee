@@ -23,8 +23,10 @@ import com.yunji.common.model.cache.ProductBelongCacheDTO;
 import com.yunji.common.model.cache.ProductCacheDTO;
 import com.yunji.common.trade.entity.bo.PayBO;
 import com.yunji.common.trade.entity.bo.QrCodePayBO;
+import com.yunji.common.trade.entity.bo.ShipmentBO;
 import com.yunji.common.trade.enums.PayMode;
 import com.yunji.common.trade.factory.TradePaymentsFactory;
+import com.yunji.common.trade.service.WechatPaymentService;
 import com.yunji.common.utils.DecimalUtils;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.Pair;
@@ -83,8 +85,6 @@ import java.util.stream.Collectors;
  */
 @Component
 public class OrderBusiness extends BaseBusiness {
-    @Resource
-    private WechatBusiness wechatBusiness;
     @Resource
     private BelongService belongService;
     @Resource
@@ -152,11 +152,10 @@ public class OrderBusiness extends BaseBusiness {
             if (lock) {
                 OrderValidate.orderPayValidate(order.getChipImei(), orderDetails);
                 BigDecimal tradeAmount = order.getActualAmount();
-                Long amount = WechatBusiness.multiply100(tradeAmount);
                 String openId = SystemContext.getUser().getOpenId();
-                logs.info("【微信购买】用户微信OpenId:{}，交易金额{}分,订单号：{}", openId, amount, order.getOrderId());
+                logs.info("【微信购买】用户微信OpenId:{}，交易金额{}分,订单号：{}", openId, tradeAmount, order.getOrderId());
                 List<String> productNames = orderDetails.stream().map(OrderDetailDO::getProductName).collect(Collectors.toList());
-                PayBO wechat = new PayBO(order.getOrderCode(), Joiner.on(',').join(productNames), BigDecimal.valueOf(amount),openId);
+                PayBO wechat = new PayBO(order.getOrderCode(), Joiner.on(',').join(productNames),tradeAmount,openId);
                 WechatPrePayDTO wechatPrePayDTO =TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).pay(wechat,PayMode.getPrepayClass(PayMode.WECHAT.getCode()));
                 ServiceException.throwException(wechatPrePayDTO == null, "微信交易失败");
                 //OrderStateMachine.statusChange(new OrderCommandDTO(order, OrderStatusEnum.PAID));
@@ -294,7 +293,7 @@ public class OrderBusiness extends BaseBusiness {
 
     public void orderDeliveries(OrderDO order) {
         logs.info("【订单发货】订单信息:{}", order);
-        wechatBusiness.wechatLogistics(order);
+        WechatPaymentService.productShipment(ShipmentBO.builder().tradeNo(order.getOrderCode()).userSign(order.getOpenId()).build());
         Long orderId = order.getOrderId();
         OrderDO update = new OrderDO();
         update.setOrderId(orderId);

@@ -1,6 +1,5 @@
 package com.yunji.order.command.retund;
 
-import com.yunji.order.business.WechatBusiness;
 import com.yunji.order.consumer.OrderConsumer;
 import com.yunji.order.dto.cmd.RefundCommandDTO;
 import com.yunji.order.service.OrderService;
@@ -20,6 +19,4 @@ public abstract class AbsRefundCommand<T extends RefundCommandDTO, R> implements
     protected OrderConsumer orderConsumer;
     @Resource
     protected RefundService refundService;
-    @Resource
-    protected WechatBusiness wechatBusiness;
 }

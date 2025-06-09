@@ -45,8 +45,6 @@ public class RefundBusiness {
     OrderService orderService;
     @Resource
     private RefundService refundService;
-    @Resource
-    private WechatBusiness wechatBusiness;
 
     public Object createPlateRefund(PlateRefundCreateDTO requestData) {
         RefundDO rs = (RefundDO) createRefund(requestData);

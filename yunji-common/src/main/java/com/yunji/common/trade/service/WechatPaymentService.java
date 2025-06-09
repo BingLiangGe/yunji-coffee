@@ -1,5 +1,6 @@
 package com.yunji.common.trade.service;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import com.wechat.pay.java.core.RSAAutoCertificateConfig;
@@ -14,29 +15,36 @@ import com.wechat.pay.java.service.refund.RefundService;
 import com.wechat.pay.java.service.refund.model.AmountReq;
 import com.wechat.pay.java.service.refund.model.CreateRequest;
 import com.wechat.pay.java.service.refund.model.Refund;
+import com.yunji.common.constant.CacheCode;
 import com.yunji.common.trade.context.constant.PayCode;
 import com.yunji.common.exception.ServiceException;
 import com.yunji.common.trade.context.validate.WechatValidate;
+import com.yunji.common.trade.entity.bo.*;
 import com.yunji.common.trade.entity.dto.*;
 import com.yunji.common.trade.entity.request.ApiCallbackRequest;
 import com.yunji.common.trade.entity.request.WechatTransferRequest;
 import com.yunji.common.trade.entity.response.WechatTransferEntity;
 import com.yunji.common.trade.entity.request.WechatTransferInfo;
+import com.yunji.common.trade.enums.PayMode;
 import com.yunji.common.trade.factory.TradePaymentsFactory;
-import com.yunji.common.trade.entity.bo.PayBO;
-import com.yunji.common.trade.entity.bo.QrCodePayBO;
-import com.yunji.common.trade.entity.bo.RefundBO;
-import com.yunji.common.trade.entity.bo.TransferBO;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.RandomUtils;
 
 import com.yunji.common.trade.config.WechatPayConfig;
+import com.yunji.common.utils.StringUtils;
+import com.yunji.common.utils.TimeUtils;
+import com.yunji.common.utils.bean.BeanUtils;
+import com.yunji.common.utils.http.HttpUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 
 import java.math.BigDecimal;
+import java.util.*;
+
+import static com.yunji.common.trade.context.constant.PayCode.WECHAT_ORDER_LOGISTICS;
 
 
 @Slf4j
@@ -193,6 +201,45 @@ public class WechatPaymentService implements IPaymentEngine {
 
     private static RequestBody createRequestBody(Object request) {
         return new JsonRequestBody.Builder().body(new Gson().toJson(request)).build();
+    }
+
+    public static void productShipment(ShipmentBO bo) {
+        try {
+            String token = config.getCredentialToken();
+            log.info("【微信物流】,微信Token:{}", token);
+            Assert.isTrue(BeanUtils.isNotNull(token), "获取微信Token失败");
+            String url = StringUtils.format(WECHAT_ORDER_LOGISTICS, token);
+            Map<String, Object> param = new HashMap<>();
+            param.put("delivery_mode", 1); // 1、统一发货
+            param.put("logistics_type", 4); // 用户自提
+            Map<String, Object> orderParam = new HashMap<>();
+            orderParam.put("order_number_type", 2); // 微信交易流水号
+            orderParam.put("transaction_id", bo.getTradeNo());
+            param.put("order_key", orderParam);
+            Map<String, Object> payerParam = new HashMap<>();
+            payerParam.put("openid", bo.getUserSign());
+            param.put("payer", payerParam);
+            List<Map<String, Object>> list = new ArrayList<>();
+            Map<String, Object> shipping = new HashMap<>();
+            //FIXME 这里多个商品
+            //shipping.put("item_desc", order.getProductName());
+            list.add(shipping);
+            param.put("shipping_list", list);
+            param.put("upload_time", TimeUtils.zoneDate());
+            log.info("【微信物流】微信参数信息：{}", param);
+            String params = JSONObject.toJSONString(param);
+            String resp = HttpUtils.json(url, JSONObject.toJSONString(param));
+            JSONObject result = JSONObject.parseObject(resp);
+            Long code = BeanUtils.getLong(result.getInteger("errcode"), 999999999L);
+            if (Objects.equals(code, 40001L)) {
+                String key = CacheCode.WECHAT_CREDENTIAL_TOKEN + config.appid + "_" + config.secret;
+                config.redisCache.delete(key);
+            }
+            Assert.isTrue(Objects.equals(code, 0L), "发货失败");
+            log.info("【微信物流】响应结果:{}", resp);
+        } catch (Exception e) {
+            log.error("微信发货失败");
+        }
     }
 
 //        老版本微信转账

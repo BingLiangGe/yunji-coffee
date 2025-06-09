@@ -78,4 +78,8 @@ public class CacheCode
     //------------------------自增-------------------------
     //流水号自增专用
     public static final String NUM_INCREMENT = "num:increment:";
+    //微信发货token
+    public static final String WECHAT_CREDENTIAL_TOKEN = "wechat:credential:token:";
+
 }
+

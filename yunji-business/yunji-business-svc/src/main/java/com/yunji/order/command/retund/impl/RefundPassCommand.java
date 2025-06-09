@@ -6,14 +6,11 @@ import com.yunji.common.trade.entity.dto.ApiResponseDTO;
 import com.yunji.common.trade.enums.PayMode;
 import com.yunji.common.trade.factory.TradePaymentsFactory;
 import com.yunji.common.utils.TimeUtils;
-import com.yunji.order.bo.PayableBO;
-import com.yunji.order.business.WechatBusiness;
 import com.yunji.order.command.retund.AbsRefundCommand;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.RefundDO;
 import com.yunji.order.dto.cmd.RefundPassCommandDTO;
 import com.yunji.order.emuns.RefundStatusEnum;
-import com.yunji.order.wechat.WechatRefund;
 import com.yunji.system.context.SystemContext;
 import org.springframework.stereotype.Component;
 
