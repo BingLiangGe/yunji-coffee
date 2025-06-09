@@ -21,10 +21,10 @@ public class ListOrderMemberBO extends PageDTO {
     private Long memberId;
     private Integer readStatus;
 
-    @ApiModelProperty("订单状态数组")
+    @ApiModelProperty("订单状态数组 订单状态 (0:待支付;2:等待中;3:待取餐;4:已完成;-1:已关闭)")
     private List<Integer> orderStatusList;
 
-    @ApiModelProperty("字符型订单状态")
+    @ApiModelProperty("字符型订单状态 订单状态 (0:待支付;2:等待中;3:待取餐;4:已完成;-1:已关闭)")
     private String orderStatusArray;
 
     @ApiModelProperty("查看已售后订单 查询全部就不传或null 查无售后传0 查有售后传1")
