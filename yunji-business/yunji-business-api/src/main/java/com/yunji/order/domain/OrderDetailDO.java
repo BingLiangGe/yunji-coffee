@@ -89,6 +89,9 @@ public class OrderDetailDO extends BaseDO {
     private BigDecimal payableUnitAmount;
 
     //--------咖啡机字段----------
+    @ApiModelProperty("订单明细状态 0 等待中 1 制作中 2 已完成")
+    private Integer orderDetailStatus;
+
     @ApiModelProperty("配方参数")
     @TableField(typeHandler = JacksonTypeHandler.class)
     private List<ProductOptionAttrDO> optionAttrs;

@@ -29,7 +29,6 @@ import com.yunji.common.trade.entity.request.ApiCallbackRequest;
 import com.yunji.common.trade.factory.TradePaymentsFactory;
 import com.yunji.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -38,13 +37,13 @@ import java.util.Map;
 
 @Slf4j
 @Service(TradePaymentsFactory.ALIPAY)
-public class AlipayPaymentService implements IPaymentEngine {
+public class AlipayService implements IPaymentEngine {
 
     private static AlibabaPayConfig config;
 
     @Autowired
     protected void setConfig(AlibabaPayConfig config) {
-        AlipayPaymentService.config = config;
+        AlipayService.config = config;
     }
 
     private static final String TRANSFER_BIZSCENE = "DIRECT_TRANSFER";
@@ -73,7 +72,7 @@ public class AlipayPaymentService implements IPaymentEngine {
     }
 
     @Override
-    public String qrcodePay(QrCodePayBO bo) {
+    public String generatePayQrCode(QrCodePayBO bo) {
         AlipayTradePrecreateResponse response = null;
         try {
             AlipayClient alipayClient = new DefaultAlipayClient(config.initConfig());

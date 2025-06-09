@@ -26,7 +26,7 @@ import com.yunji.common.trade.entity.bo.QrCodePayBO;
 import com.yunji.common.trade.entity.bo.ShipmentBO;
 import com.yunji.common.trade.enums.PayMode;
 import com.yunji.common.trade.factory.TradePaymentsFactory;
-import com.yunji.common.trade.service.WechatPaymentService;
+import com.yunji.common.trade.service.WechatService;
 import com.yunji.common.utils.DecimalUtils;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.Pair;
@@ -65,7 +65,6 @@ import com.yunji.order.vo.TerminalOrderDetailVO;
 import com.yunji.common.trade.entity.dto.WechatPrePayDTO;
 import com.yunji.product.cache.ProductCache;
 import com.yunji.system.context.SystemContext;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -136,8 +135,8 @@ public class OrderBusiness extends BaseBusiness {
                     orderDetailList.stream().map(OrderDetailDO::getProductName).collect(Collectors.joining(",")),
                     order.getOrderCode(),
                     order.getActualAmount());
-            createOrderVO.setAlipayQrcode(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).qrcodePay(qrCodePayBO));
-            createOrderVO.setWechatQrcode(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).qrcodePay(qrCodePayBO));
+            createOrderVO.setAlipayQrcode(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).generatePayQrCode(qrCodePayBO));
+            createOrderVO.setWechatQrcode(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).generatePayQrCode(qrCodePayBO));
         }
         return createOrderVO;
     }
@@ -293,7 +292,7 @@ public class OrderBusiness extends BaseBusiness {
 
     public void orderDeliveries(OrderDO order) {
         logs.info("【订单发货】订单信息:{}", order);
-        WechatPaymentService.productShipment(ShipmentBO.builder().tradeNo(order.getOrderCode()).userSign(order.getOpenId()).build());
+        WechatService.productShipment(ShipmentBO.builder().tradeNo(order.getOrderCode()).userSign(order.getOpenId()).build());
         Long orderId = order.getOrderId();
         OrderDO update = new OrderDO();
         update.setOrderId(orderId);

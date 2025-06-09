@@ -1,6 +1,5 @@
 package com.yunji.web.common;
 
-import com.alipay.api.AlipayApiException;
 import com.yunji.common.base.response.Response;
 import com.yunji.common.base.response.ResponseHelper;
 import com.yunji.common.trade.entity.bo.QrCodePayBO;
@@ -15,8 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
-
 /**
  * @author : peter-zhu
  * @date : 2025/6/5 17:33
@@ -29,13 +26,13 @@ public class ApiTestController {
     @ApiOperation("支付宝二维码付款")
     @PostMapping(value = "/aliQrcodeOrder")
     public Response<String> aliQrcodeOrder(@RequestBody QrCodePayBO bo) {
-        return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).qrcodePay(bo));
+        return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).generatePayQrCode(bo));
     }
 
     @ApiOperation("微信二维码付款")
     @PostMapping(value = "/wechatQrcodeOrder")
     public Response<String> wechatQrcodeOrder(@RequestBody QrCodePayBO bo) {
-        return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).qrcodePay(bo));
+        return ResponseHelper.success(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).generatePayQrCode(bo));
     }
 
     @ApiOperation("支付宝转账")

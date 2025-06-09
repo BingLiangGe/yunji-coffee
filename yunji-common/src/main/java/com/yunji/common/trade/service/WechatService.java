@@ -25,7 +25,6 @@ import com.yunji.common.trade.entity.request.ApiCallbackRequest;
 import com.yunji.common.trade.entity.request.WechatTransferRequest;
 import com.yunji.common.trade.entity.response.WechatTransferEntity;
 import com.yunji.common.trade.entity.request.WechatTransferInfo;
-import com.yunji.common.trade.enums.PayMode;
 import com.yunji.common.trade.factory.TradePaymentsFactory;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.RandomUtils;
@@ -36,7 +35,6 @@ import com.yunji.common.utils.TimeUtils;
 import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.common.utils.http.HttpUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
@@ -49,12 +47,13 @@ import static com.yunji.common.trade.context.constant.PayCode.WECHAT_ORDER_LOGIS
 
 @Slf4j
 @Service(TradePaymentsFactory.WECHAT)
-public class WechatPaymentService implements IPaymentEngine {
+public class WechatService implements IPaymentEngine {
 
     private static WechatPayConfig config;
 
     @Autowired
-    protected void setConfig(WechatPayConfig config) {WechatPaymentService.config = config;}
+    protected void setConfig(WechatPayConfig config) {
+        WechatService.config = config;}
 
     private static final String RSA = "RSA";
 
@@ -100,7 +99,7 @@ public class WechatPaymentService implements IPaymentEngine {
     }
 
     @Override
-    public String qrcodePay(QrCodePayBO bo) {
+    public String generatePayQrCode(QrCodePayBO bo) {
         NativePayService service = new NativePayService.Builder().config(config.initConfig()).build();
         PrepayRequest request = new PrepayRequest();
         Amount amount = new Amount();
