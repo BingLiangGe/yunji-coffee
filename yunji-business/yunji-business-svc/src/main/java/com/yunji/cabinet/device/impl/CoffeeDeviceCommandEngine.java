@@ -95,9 +95,7 @@ public class CoffeeDeviceCommandEngine extends DeviceCommandEngine {
     @Override
     public Boolean shippingTest(String imei) {
         return DeviceCommandEngine.executeCommand(new DeviceCommandDTO(DeviceEventEnum.FACTORY_TEST.name(),
-                DeviceCommandEnum.OPEN_SHIPPING.name(), imei, Lists.newArrayList(new DeviceShoppingDTO(1, 1),
-                new DeviceShoppingDTO(2,1),new DeviceShoppingDTO(3,1),new DeviceShoppingDTO(4,1)
-                ,new DeviceShoppingDTO(5,1),new DeviceShoppingDTO(6,1))));
+                DeviceCommandEnum.OPEN_SHIPPING.name(), imei, Lists.newArrayList(new DeviceShoppingDTO("", ""))));
     }
 
     @Override

@@ -16,6 +16,8 @@ public class ProductOptionAttrDO {
     private String optionCode;
     @ApiModelProperty("口味属性code")
     private String optionAttrCode;
+    @ApiModelProperty("口味属性排序")
+    private Integer optionAttrSort;
     @ApiModelProperty("口味属性名称")
     private String optionAttrName;
 }

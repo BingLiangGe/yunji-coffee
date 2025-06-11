@@ -18,10 +18,7 @@ import com.yunji.product.vo.ProductVO;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 /**
@@ -171,8 +168,11 @@ public class ProductServiceImpl implements IProductService {
         Map<String, List<ProductOptionAttrDO>> map
                 = ConvertDataUtil.groupBy(attrList, ProductOptionAttrDO::getOptionCode);
         List<ProductOptionDO> list = productOptionDao.list();
+        list.sort(Comparator.comparingInt(ProductOptionDO::getOptionSort));
         for (ProductOptionDO p : list) {
-            p.setAttrList(map.get(p.getOptionCode()));
+            List<ProductOptionAttrDO> a = map.get(p.getOptionCode());
+            a.sort(Comparator.comparingInt(ProductOptionAttrDO::getOptionAttrSort));
+            p.setAttrList(a);
         }
         return list;
     }

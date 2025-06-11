@@ -134,7 +134,7 @@ public class DeviceController {
     public Response<?> shippingOpen(@PathVariable("qrCode") String qrCode) {
         String imei = deviceBusiness.getImeiByQrCode(qrCode);
         return ResponseHelper.handle(DeviceCommandEngine.executeCommand(new DeviceCommandDTO(DeviceEventEnum.TEMPLATE_MODIFY.name(),
-                DeviceCommandEnum.OPEN_SHIPPING.name(), imei, Lists.newArrayList(new DeviceShoppingDTO(1,1)))), "根据二维码开出货仓失败");
+                DeviceCommandEnum.OPEN_SHIPPING.name(), imei, Lists.newArrayList(new DeviceShoppingDTO("","")))), "根据二维码开出货仓失败");
     }
 
     @ApiOperation("分页查询设备日志")

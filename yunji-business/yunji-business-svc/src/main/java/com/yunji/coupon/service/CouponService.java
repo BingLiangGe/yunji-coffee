@@ -242,4 +242,8 @@ public class CouponService {
     public boolean existsByCid(Long couponId) {
         return couponOrderDao.existsByCid(couponId);
     }
+
+    public int getMemberCouponCount(Long userId) {
+        return  couponDao.getMemberCouponCount(userId);
+    }
 }

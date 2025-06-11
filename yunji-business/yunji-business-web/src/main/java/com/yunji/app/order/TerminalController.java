@@ -5,11 +5,14 @@ import com.yunji.cabinet.vo.ContainerProductVO;
 import com.yunji.common.base.response.Response;
 import com.yunji.common.base.response.ResponseHelper;
 import com.yunji.order.business.OrderBusiness;
+import com.yunji.order.domain.OrderDO;
 import com.yunji.order.dto.OrderCreateDTO;
-import com.yunji.order.dto.TerminalOrderListParam;
+import com.yunji.order.dto.OrderProductListParam;
 import com.yunji.order.emuns.OrderSourceEnum;
+import com.yunji.order.emuns.OrderStatusEnum;
 import com.yunji.order.vo.CreateOrderVO;
-import com.yunji.order.vo.TerminalOrderDetailVO;
+import com.yunji.order.vo.OrderProductVO;
+import com.yunji.order.vo.TerminalOrderStatusVO;
 import com.yunji.product.business.ProductBusiness;
 import com.yunji.product.domain.ProductOptionDO;
 import io.swagger.annotations.Api;
@@ -57,16 +60,24 @@ public class TerminalController {
         return ResponseHelper.success(orderBusiness.createOrder(dto));
     }
 
+    @ApiOperation("设备端查看订单状态")
+    @GetMapping(value = "/getOrderStatus/{orderId}")
+    public Response<TerminalOrderStatusVO> getOrderStatus(@PathVariable("orderId") Long orderId) {
+        OrderDO order = orderBusiness.getOrderById(orderId);
+        return ResponseHelper.success(new TerminalOrderStatusVO(order.getActualAmount(), order.getOrderCode(),
+                orderId, order.getOrderStatus(), OrderStatusEnum.get(order.getOrderStatus()), order.getPickupNo()));
+    }
+
     @ApiOperation("设备端订单列表")
     @PostMapping(value = "/orderList")
-    public Response<List<TerminalOrderDetailVO>> orderList(@Valid @RequestBody TerminalOrderListParam param) {
+    public Response<List<OrderProductVO>> orderList(@Valid @RequestBody OrderProductListParam param) {
         return ResponseHelper.success(orderBusiness.terminalOrderList(param));
     }
 
-    @ApiOperation("取餐")
-    @PostMapping("/scan/{scanCode}")
-    public Response<?> scanPickupCode(@PathVariable String scanCode) {
-        System.out.println(scanCode);
+    @ApiOperation("取餐(模拟 和前端无关)")
+    @PostMapping("/scan/{pickupCode}")
+    public Response<?> scanPickupCode(@PathVariable String pickupCode) {
+        System.out.println(pickupCode);
         return ResponseHelper.success();
     }
 }

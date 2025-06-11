@@ -859,6 +859,7 @@ public class CabinetBusiness extends BaseBusiness {
                 vo.setContainerId(ct.getContainerId());
                 vo.setContainerName(ct.getContainerName());
                 vo.setContainerAddress(ct.getContainerAddress());
+                vo.setQrcode(ct.getQrcode());
                 distances.add(vo);
             }
         }

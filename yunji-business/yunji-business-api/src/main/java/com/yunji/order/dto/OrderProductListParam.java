@@ -2,8 +2,6 @@ package com.yunji.order.dto;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
-import javax.validation.constraints.NotBlank;
 import java.util.List;
 
 /**
@@ -12,10 +10,13 @@ import java.util.List;
  * @description : TODO
  **/
 @Data
-public class TerminalOrderListParam {
+public class OrderProductListParam {
     @ApiModelProperty(hidden = true)
     private List<Integer> orderStatusList;
     @ApiModelProperty("先暂时传二维码,以后肯定不止一个条件")
-    @NotBlank(message = "货柜QRCode不能为空")
     private String qrCode;
+    @ApiModelProperty(hidden = true)
+    private Long orderId;
+    @ApiModelProperty(hidden = true)
+    private Long detailId;
 }

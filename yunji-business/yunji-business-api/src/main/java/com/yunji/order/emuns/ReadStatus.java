@@ -1,5 +1,8 @@
 package com.yunji.order.emuns;
 
+import lombok.Getter;
+
+@Getter
 public enum ReadStatus {
     READ(1, "已读"),
     UNREAD(2, "未读");
@@ -11,11 +14,4 @@ public enum ReadStatus {
         this.text = text;
     }
 
-    public Integer getCode() {
-        return code;
-    }
-
-    public String getText() {
-        return text;
-    }
 }

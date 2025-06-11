@@ -12,6 +12,8 @@ import lombok.Data;
 public class AppContainerVO {
     @ApiModelProperty("货柜Id")
     private Long containerId;
+    @ApiModelProperty("货柜二维码")
+    private String qrcode;
     @ApiModelProperty("货柜名称")
     private String containerName;
     @ApiModelProperty("货柜地址")
