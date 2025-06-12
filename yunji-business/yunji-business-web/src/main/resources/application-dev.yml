@@ -7,7 +7,7 @@ spring:
     # 端口，默认为6379
     port: 6379
     # 数据库索引
-    database: 4
+    database: 6
     # 密码
     password:
     # 连接超时时间
@@ -88,7 +88,7 @@ knife4j:
   #开启生产环境屏蔽
   production: false
 yunji:
-  profile: /app/runtime/coffee/webapp/download
+  profile: C:\Users\Mayn\Desktop\咖啡机\软件\密钥
   host: https://hge-test.lcllq.com
   environment: T
 # token配置

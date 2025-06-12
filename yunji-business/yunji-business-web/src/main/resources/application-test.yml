@@ -7,7 +7,7 @@ spring:
     # 端口，默认为6379
     port: 16379
     # 数据库索引
-    database: 4
+    database: 6
     # 密码
     password: kzV70wTxAiIlY3Jv
     # 连接超时时间

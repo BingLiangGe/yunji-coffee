@@ -7,7 +7,7 @@ spring:
     # 端口，默认为6379
     port: 29527
     # 数据库索引
-    database: 4
+    database: 6
     # 密码
     password: qwer!@#$1234
     # 连接超时时间 单位毫秒
