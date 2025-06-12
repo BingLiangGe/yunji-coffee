@@ -52,7 +52,7 @@ public class WechatPayConfig {
     @Value("${wechat.credential.refresh:false}")
     private boolean refresh;
 
-    private final String ALGORITHM = "SHA256withRSA";
+    private static final String ALGORITHM = "SHA256withRSA";
 
     public static RedisCache redisCache;
 

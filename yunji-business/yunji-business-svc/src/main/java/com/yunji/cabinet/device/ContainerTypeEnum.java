@@ -8,7 +8,7 @@ import java.util.Objects;
 
 @Getter
 public enum ContainerTypeEnum {
-    COFFEE("coffee-060", "CoffeeDeviceFacService", false, CoffeeInfoDTO.class);
+    COFFEE("coffee", "CoffeeDeviceFacService", false, CoffeeInfoDTO.class);
 
     private final String typeCode;
     private final String typeService;
