@@ -23,8 +23,8 @@ public class AlibabaPayConfig {
     @Value("${alipay.callback.transfer:xxx}")
     public String noticeURLTransfer;
 
-    private final String KEY_CRT = "/alipay/appCertPublicKey.crt";
-    private final String CERT_CRT =  "/alipay/alipayRootCert.crt";
+    private static final String KEY_CRT = "/alipay/appCertPublicKey.crt";
+    private static final String CERT_CRT =  "/alipay/alipayRootCert.crt";
     private final String RSA2_CRT =  "/alipay/alipayCertPublicKey_RSA2.crt";
 
     public AlipayConfig initConfig() {

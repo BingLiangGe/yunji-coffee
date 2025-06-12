@@ -11,14 +11,15 @@ import java.util.List;
  **/
 @Data
 public class DeviceCommandDTO {
-
+    private String qrcode;
     private String imei;
     private String event;
     private String cmd;
     private Integer eventId;
     List<DeviceShoppingDTO> dtoList;
 
-    public DeviceCommandDTO() {}
+    public DeviceCommandDTO() {
+    }
 
     public DeviceCommandDTO(String event, String cmd, String imei) {
         this.event = event;
@@ -26,11 +27,19 @@ public class DeviceCommandDTO {
         this.imei = imei;
     }
 
-    public DeviceCommandDTO(String event, String cmd, String imei,List<DeviceShoppingDTO> dtoList) {
+    public DeviceCommandDTO(String event, String cmd, String imei, List<DeviceShoppingDTO> dtoList) {
         this.event = event;
         this.cmd = cmd;
         this.imei = imei;
         this.dtoList = dtoList;
+    }
+
+    public DeviceCommandDTO(String event, String cmd, String imei, List<DeviceShoppingDTO> dtoList, String qrcode) {
+        this.event = event;
+        this.cmd = cmd;
+        this.imei = imei;
+        this.dtoList = dtoList;
+        this.qrcode = qrcode;
     }
 
     @Override

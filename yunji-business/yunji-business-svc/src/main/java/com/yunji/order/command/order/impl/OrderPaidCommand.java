@@ -2,11 +2,7 @@ package com.yunji.order.command.order.impl;
 
 import com.yunji.base.enums.ScaleBelongTypeEnum;
 import com.yunji.cabinet.device.DeviceCommandEngine;
-import com.yunji.cabinet.device.DeviceCommandEnum;
-import com.yunji.cabinet.device.DeviceEventEnum;
-import com.yunji.cabinet.dto.device.DeviceCommandDTO;
 import com.yunji.cabinet.dto.device.DeviceEventDTO;
-import com.yunji.cabinet.dto.device.DeviceShoppingDTO;
 import com.yunji.common.event.EventConstant;
 import com.yunji.common.event.RedissonEventBus;
 import com.yunji.common.event.SpringEventBus;
@@ -18,11 +14,10 @@ import com.yunji.coupon.dto.OrderScaleDTO;
 import com.yunji.order.command.order.AbsOrderCommand;
 import com.yunji.order.context.convert.OrderConvert;
 import com.yunji.order.context.engine.OrderCalculate;
-import com.yunji.order.context.engine.OrderCellCalculate;
 import com.yunji.order.context.generate.OrderCodeGenerate;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
-import com.yunji.order.domain.OrderOrdinalDO;
+import com.yunji.order.domain.OrderProductDO;
 import com.yunji.order.dto.cmd.OrderPaidCommandDTO;
 import com.yunji.order.emuns.AckStatus;
 import com.yunji.order.emuns.OrderSourceEnum;
@@ -36,7 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author : peter-zhu
@@ -56,22 +50,13 @@ public class OrderPaidCommand extends AbsOrderCommand<OrderPaidCommandDTO, Boole
         // ack 代表设备是否收到你的指令 会更新到订单 一看订单就知道此订单的设备ACK有没有收到
         boolean ack = false;
         DeviceEventDTO deviceEventDTO = null;
+        List<OrderProductDO> orderProductDOS;
         List<OrderDetailDO> orderDetails = orderService.getOrderDetailsByOid(order.getOrderId());
         try {
-            List<OrderOrdinalDO> purchase = OrderCellCalculate.purchase(order.getChipImei(), orderDetails);
-            orderService.saveOrderOrdinals(purchase);
-            List<DeviceShoppingDTO> shoppingList = purchase.stream().map(a ->
-                    new DeviceShoppingDTO(a.getOrdinal(), a.getProductNums())).collect(Collectors.toList());
-            deviceEventDTO = new DeviceEventDTO(order.getOrderCode(), order.getOrderId(), null,
-                    new DeviceCommandDTO(DeviceEventEnum.ORDER.name(), DeviceCommandEnum.OPEN_SHIPPING.name(), order.getChipImei(), shoppingList));
-            deviceEventDTO.setMemberId(order.getMemberId());
+            orderProductDOS = OrderConvert.buildProductDOList(order, orderDetails);
+            deviceEventDTO = OrderConvert.buildDeviceEventDTO(order,orderProductDOS);
             ack = DeviceCommandEngine.executeEvent(deviceEventDTO);
-//            //FIXME 先循环调
-//            for (OrderOrdinalDO ordinalDO : purchase) {
-//                orderConsumer.updateCabinetCell(ordinalDO.getProductNums(), ordinalDO.getOrdinal(),
-//                        order.getContainerId(), 1);
-//            }
-
+            orderService.saveProductList(orderProductDOS);
         } catch (Exception e) {
             log.error("OrderPaidCommand DeviceCommandEngine executeEvent error data:{}", JsonUtil.toJsonString(deviceEventDTO), e);
         }
@@ -88,7 +73,7 @@ public class OrderPaidCommand extends AbsOrderCommand<OrderPaidCommandDTO, Boole
         updateOrder.setPlateAmt(scaleMap.get(ScaleBelongTypeEnum.PLATE).getAmt());
         updateOrder.setAgentAmt(scaleMap.get(ScaleBelongTypeEnum.AGENT).getAmt());
         updateOrder.setSiteAmt(scaleMap.get(ScaleBelongTypeEnum.SITE).getAmt());
-        updateOrder.setPickupNo(OrderCodeGenerate.generatePickUpCode(OrderSourceEnum.get(order.getOrderSource()).getPickupCodePrefix()));
+        updateOrder.setPickupNo(OrderCodeGenerate.generatePickUpNo(OrderSourceEnum.get(order.getOrderSource()).getPickupCodePrefix()));
         boolean b = orderService.updateOrder(updateOrder);
         if (b) {
             // 发送分润事件 如果分润失败 订单依然支付成功 订单有个分润状态代表订单是否分润成功

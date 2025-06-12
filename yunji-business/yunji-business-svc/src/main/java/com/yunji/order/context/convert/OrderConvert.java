@@ -2,6 +2,11 @@ package com.yunji.order.context.convert;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableTable;
+import com.yunji.cabinet.device.DeviceCommandEnum;
+import com.yunji.cabinet.device.DeviceEventEnum;
+import com.yunji.cabinet.dto.device.DeviceCommandDTO;
+import com.yunji.cabinet.dto.device.DeviceEventDTO;
+import com.yunji.cabinet.dto.device.DeviceShoppingDTO;
 import com.yunji.common.constant.Constants;
 import com.yunji.common.utils.Pair;
 import com.yunji.common.utils.bean.BeanUtils;
@@ -9,8 +14,10 @@ import com.yunji.coupon.dto.OrderAmtDTO;
 import com.yunji.coupon.dto.OrderScaleDTO;
 import com.yunji.order.bo.OrderUnFrozenBO;
 import com.yunji.order.context.builder.OrderDetailBuilder;
+import com.yunji.order.context.generate.OrderCodeGenerate;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
+import com.yunji.order.domain.OrderProductDO;
 import com.yunji.order.domain.OrderScaleDO;
 import com.yunji.order.dto.OrderDetailRefundDTO;
 import com.yunji.order.dto.OrderVisualDTO;
@@ -160,4 +167,31 @@ public class OrderConvert {
         return orderVisualDTO;
     }
 
+    public static List<OrderProductDO> buildProductDOList(OrderDO order, List<OrderDetailDO> detailList) {
+        List<OrderProductDO> pList = Lists.newArrayList();
+        for (OrderDetailDO detail : detailList) {
+            for (int i = 0; i < detail.getProductNums(); i++) {
+                OrderProductDO p = new OrderProductDO();
+                p.setOrderId(order.getOrderId());
+                p.setOrderCode(order.getOrderCode());
+                p.setQrCode(order.getQrCode());
+                p.setChipImei(order.getChipImei());
+                p.setOrderDetailId(detail.getOrderDetailId());
+                p.setPickupCode(OrderCodeGenerate.generatePickUpNo(order.getQrCode() + detail.getSku()));
+                p.setSku(detail.getSku());
+                pList.add(p);
+            }
+        }
+        return pList;
+    }
+
+    public static DeviceEventDTO buildDeviceEventDTO(OrderDO order, List<OrderProductDO> orderProductDOS) {
+        List<DeviceShoppingDTO> dtoList = Lists.newArrayList();
+        for (OrderProductDO op : orderProductDOS) {
+            dtoList.add(new DeviceShoppingDTO(op.getSku(),op.getPickupCode()));
+        }
+        return new DeviceEventDTO(order.getOrderCode(), order.getOrderId(), null,
+                new DeviceCommandDTO(DeviceEventEnum.ORDER.name(), DeviceCommandEnum.OPEN_SHIPPING.name(),
+                        order.getChipImei(), dtoList, order.getQrCode()));
+    }
 }

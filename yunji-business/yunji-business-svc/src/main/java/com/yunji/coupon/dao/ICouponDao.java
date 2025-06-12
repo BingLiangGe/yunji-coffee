@@ -26,4 +26,6 @@ public interface ICouponDao extends IBaseDao<CouponDO> {
     boolean recall(Long id);
 
     List<CouponDO> couponList(CouponPageDTO dto);
+
+    int getMemberCouponCount(Long userId);
 }

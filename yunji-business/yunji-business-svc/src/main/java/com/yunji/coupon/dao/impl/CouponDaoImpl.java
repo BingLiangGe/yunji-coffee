@@ -82,6 +82,11 @@ public class CouponDaoImpl extends BaseDaoImpl<ICouponMapper, CouponDO> implemen
         return list(getQueryWrapper(dto));
     }
 
+    @Override
+    public int getMemberCouponCount(Long userId) {
+        return lambdaQuery().eq(CouponDO::getUserId, userId).eq(CouponDO::getCouponStatus, CouponStatusEnum.UN_USED.getCode()).count().intValue();
+    }
+
     private static LambdaQueryWrapper<CouponDO> getQueryWrapper(CouponPageDTO dto) {
         LambdaQueryWrapper<CouponDO> query = buildStatusLambdaQuery(dto.getStatusList());
         query.eq(dto.getCouponTmplId() != null, CouponDO::getCouponTmplId, dto.getCouponTmplId());

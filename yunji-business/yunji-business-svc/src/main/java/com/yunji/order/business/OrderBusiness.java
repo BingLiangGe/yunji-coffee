@@ -58,10 +58,7 @@ import com.yunji.order.emuns.*;
 import com.yunji.order.service.OrderScaleService;
 import com.yunji.order.service.OrderService;
 import com.yunji.order.service.RefundService;
-import com.yunji.order.vo.CreateOrderVO;
-import com.yunji.order.vo.OrderDetailVO;
-import com.yunji.order.vo.OrderVO;
-import com.yunji.order.vo.TerminalOrderDetailVO;
+import com.yunji.order.vo.*;
 import com.yunji.common.trade.entity.dto.WechatPrePayDTO;
 import com.yunji.product.cache.ProductCache;
 import com.yunji.system.context.SystemContext;
@@ -100,6 +97,18 @@ public class OrderBusiness extends BaseBusiness {
     private String codePrefix;
     @Resource
     private CouponService couponService;
+
+    public AppMainPageOrderVO getAppMainPageOrder() {
+        AppMainPageOrderVO appMainPageOrder = new AppMainPageOrderVO();
+        Long userId = SystemContext.getUserId();
+        ListOrderMemberBO bo = new ListOrderMemberBO();
+        bo.setMemberId(SystemContext.getUserId());
+        bo.setReadStatus(ReadStatus.READ.getCode());
+        appMainPageOrder.setOrderCount(orderService.getMemberOrderCount(userId));
+        appMainPageOrder.setCouponCount(couponService.getMemberCouponCount(userId));
+        appMainPageOrder.setOrderVOList(appGetOrderList(bo));
+        return appMainPageOrder;
+    }
 
     public CreateOrderVO createOrder(OrderCreateDTO dto) {
         logs.info("【商品订单】购买信息：{}", dto);
@@ -387,7 +396,20 @@ public class OrderBusiness extends BaseBusiness {
         return CouponConvert.convert2CouponVO(couponBusiness.getCouponBO(couponId));
     }
 
-    public List<TerminalOrderDetailVO> terminalOrderList(TerminalOrderListParam param) {
-        return orderService.terminalOrderList(param);
+    public List<OrderProductVO> terminalOrderList(OrderProductListParam param) {
+        param.setOrderStatusList(Lists.newArrayList(OrderStatusEnum.PAY_SUCCESS.getCode(), OrderStatusEnum.READY.getCode()));
+        return orderService.orderProductList(param);
+    }
+
+    public List<OrderProductVO> getProductListByDid(Long detailId) {
+        OrderProductListParam param = new OrderProductListParam();
+        param.setDetailId(detailId);
+        return orderService.orderProductList(param);
+    }
+
+    public List<OrderProductVO> getProductListByOid(Long orderId) {
+        OrderProductListParam param = new OrderProductListParam();
+        param.setOrderId(orderId);
+        return orderService.orderProductList(param);
     }
 }

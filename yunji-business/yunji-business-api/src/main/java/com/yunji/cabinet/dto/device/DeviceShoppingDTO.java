@@ -4,14 +4,11 @@ import lombok.Data;
 
 @Data
 public class DeviceShoppingDTO {
-    private Integer ordinal;
-    private Integer nums;
+    private String sku;
+    private String pickupCode;
 
-    public DeviceShoppingDTO() {
-    }
-
-    public DeviceShoppingDTO(Integer ordinal, Integer nums) {
-        this.nums = nums;
-        this.ordinal = ordinal;
+    public DeviceShoppingDTO(String sku, String pickupCode) {
+        this.sku = sku;
+        this.pickupCode = pickupCode;
     }
 }

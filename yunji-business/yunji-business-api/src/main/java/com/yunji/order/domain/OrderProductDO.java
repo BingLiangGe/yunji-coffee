@@ -29,6 +29,15 @@ public class OrderProductDO extends BaseDO {
     @ApiModelProperty(value = "订单明细ID")
     private Long orderDetailId;
 
+    @ApiModelProperty(value = "商品sku")
+    private String sku;
+
+    @ApiModelProperty(value = "芯片IMEI")
+    private String chipImei;
+
+    @ApiModelProperty(value = "二维码Code")
+    private String qrCode;
+
     @ApiModelProperty("取餐码")
     private String pickupCode;
 

@@ -10,8 +10,9 @@ import com.yunji.order.dao.IOrderDao;
 import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
 import com.yunji.order.dto.OrderPageDTO;
-import com.yunji.order.dto.TerminalOrderListParam;
+import com.yunji.order.dto.OrderProductListParam;
 import com.yunji.order.emuns.OrderStatusEnum;
+import com.yunji.order.emuns.ReadStatus;
 import com.yunji.order.mapper.IOrderMapper;
 import com.yunji.product.bo.ProductOrderBO;
 import org.springframework.stereotype.Repository;
@@ -58,7 +59,7 @@ public class OrderDaoImpl extends BaseDaoImpl<IOrderMapper, OrderDO> implements 
     }
 
     @Override
-    public List<OrderDO> terminalOrderList(TerminalOrderListParam param) {
+    public List<OrderDO> terminalOrderList(OrderProductListParam param) {
         return lambdaQuery().select(OrderDO::getPickupNo, OrderDO::getOrderId, OrderDO::getOrderStatus)
                 .eq(OrderDO::getQrCode, param.getQrCode())
                 .in(OrderDO::getOrderStatus, param.getOrderStatusList()).list();
@@ -114,6 +115,12 @@ public class OrderDaoImpl extends BaseDaoImpl<IOrderMapper, OrderDO> implements 
                 .eq(OrderDO::getMemberId, build.getMemberId());
         ;
         return Optional.fromNullable(getOne(wrapper)).transform(OrderDO::getOrderId).orNull();
+    }
+
+    @Override
+    public int getMemberOrderCount(Long memberId) {
+        return lambdaQuery().eq(OrderDO::getMemberId,memberId).eq(OrderDO::getReadStatus,
+                ReadStatus.READ.getCode()).count().intValue();
     }
 
 
