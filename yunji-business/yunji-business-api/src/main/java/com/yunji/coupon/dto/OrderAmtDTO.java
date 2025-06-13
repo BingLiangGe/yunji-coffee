@@ -58,14 +58,17 @@ public class OrderAmtDTO {
 
     public String getKey() {
         OrderDetailDTO d = getDetail();
-        String key = String.valueOf(d.getProductId());
-        Set<String> attrCodes = d.getOptionAttrCodes();
-        if (!CollectionUtils.isEmpty(attrCodes)) {
-            key = key + "_" + attrCodes.stream()
-                    .sorted()
-                    .collect(Collectors.joining(","));
+        if (d != null) {
+            String key = String.valueOf(d.getProductId());
+            Set<String> attrCodes = d.getOptionAttrCodes();
+            if (!CollectionUtils.isEmpty(attrCodes)) {
+                key = key + "_" + attrCodes.stream()
+                        .sorted()
+                        .collect(Collectors.joining(","));
+            }
+            return Md5Utils.hash(key);
         }
-        return Md5Utils.hash(key);
+        return null;
     }
 
     @ApiModelProperty(hidden = true)
