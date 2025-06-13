@@ -158,4 +158,8 @@ public class OrderService {
     public void saveProductList(List<OrderProductDO> orderProductDOS) {
         orderProductDao.saveBatch(orderProductDOS);
     }
+
+    public boolean pickup(String pickupCode) {
+        return orderProductDao.pickup(pickupCode);
+    }
 }

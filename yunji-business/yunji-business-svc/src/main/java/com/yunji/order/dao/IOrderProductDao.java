@@ -14,4 +14,6 @@ import java.util.List;
  **/
 public interface IOrderProductDao extends IBaseDao<OrderProductDO> {
     List<OrderProductVO> getList(OrderProductListParam param);
+
+    boolean pickup(String pickupCode);
 }

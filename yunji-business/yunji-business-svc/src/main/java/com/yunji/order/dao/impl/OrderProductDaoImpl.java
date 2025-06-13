@@ -7,6 +7,7 @@ import com.yunji.order.domain.OrderDO;
 import com.yunji.order.domain.OrderDetailDO;
 import com.yunji.order.domain.OrderProductDO;
 import com.yunji.order.dto.OrderProductListParam;
+import com.yunji.order.emuns.OrderMakeStatusEnum;
 import com.yunji.order.mapper.IOrderProductMapper;
 import com.yunji.order.vo.OrderProductVO;
 import org.springframework.stereotype.Repository;
@@ -36,5 +37,11 @@ public class OrderProductDaoImpl extends BaseDaoImpl<IOrderProductMapper, OrderP
                 .in(!CollectionUtils.isEmpty(param.getOrderStatusList()), OrderDO::getOrderStatus, param.getOrderStatusList())
                 .orderByDesc(OrderDetailDO::getCreateTime);
         return selectJoinList(OrderProductVO.class, wrapper);
+    }
+
+    @Override
+    public boolean pickup(String pickupCode) {
+        return lambdaUpdate().set(OrderProductDO::getMakeStatus, OrderMakeStatusEnum.PICK_UP.getCode())
+                .eq(OrderProductDO::getPickupCode, pickupCode).update();
     }
 }

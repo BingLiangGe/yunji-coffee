@@ -412,4 +412,8 @@ public class OrderBusiness extends BaseBusiness {
         param.setOrderId(orderId);
         return orderService.orderProductList(param);
     }
+
+    public boolean pickup(String pickupCode) {
+        return orderService.pickup(pickupCode);
+    }
 }

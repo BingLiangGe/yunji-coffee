@@ -77,7 +77,6 @@ public class TerminalController {
     @ApiOperation("取餐(模拟 和前端无关)")
     @PostMapping("/scan/{pickupCode}")
     public Response<?> scanPickupCode(@PathVariable String pickupCode) {
-        System.out.println(pickupCode);
-        return ResponseHelper.success();
+        return ResponseHelper.success(orderBusiness.pickup(pickupCode));
     }
 }

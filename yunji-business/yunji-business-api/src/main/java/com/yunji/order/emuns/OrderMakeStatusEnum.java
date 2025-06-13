@@ -17,7 +17,8 @@ import lombok.Getter;
 public enum OrderMakeStatusEnum {
     WAIT(0, "等待中"),
     MAKING(1, "制作中"),
-    FINISH(2, "已完成");
+    FINISH(2, "已完成"),
+    PICK_UP(3, "已取餐");
 
     private final Integer code;
     private final String value;

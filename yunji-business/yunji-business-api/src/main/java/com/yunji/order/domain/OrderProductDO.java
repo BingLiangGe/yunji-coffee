@@ -44,6 +44,6 @@ public class OrderProductDO extends BaseDO {
     @ApiModelProperty("取餐状态 0 未取  1 已取")
     private Integer pickupStatus;
 
-    @ApiModelProperty("制作状态 0 等待中  1 制作中  2已完成")
+    @ApiModelProperty("制作状态 0 等待中  1 制作中  2已完成 3 已取餐")
     private Integer makeStatus;
 }
