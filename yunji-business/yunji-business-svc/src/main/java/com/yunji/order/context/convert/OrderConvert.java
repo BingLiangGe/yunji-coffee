@@ -177,7 +177,7 @@ public class OrderConvert {
                 p.setQrCode(order.getQrCode());
                 p.setChipImei(order.getChipImei());
                 p.setOrderDetailId(detail.getOrderDetailId());
-                p.setPickupCode(OrderCodeGenerate.generatePickUpNo(order.getQrCode() + detail.getSku()));
+                p.setPickupCode(OrderCodeGenerate.generatePickUpCode(order.getQrCode() + detail.getSku()));
                 p.setSku(detail.getSku());
                 pList.add(p);
             }
@@ -191,7 +191,7 @@ public class OrderConvert {
             dtoList.add(new DeviceShoppingDTO(op.getSku(),op.getPickupCode()));
         }
         return new DeviceEventDTO(order.getOrderCode(), order.getOrderId(), null,
-                new DeviceCommandDTO(DeviceEventEnum.ORDER.name(), DeviceCommandEnum.SH0PING.name(),
+                new DeviceCommandDTO(DeviceEventEnum.ORDER.name(), DeviceCommandEnum.SHOPPING.name(),
                         order.getChipImei(), dtoList, order.getQrCode()));
     }
 }
