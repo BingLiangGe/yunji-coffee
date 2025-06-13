@@ -191,7 +191,7 @@ public class OrderConvert {
             dtoList.add(new DeviceShoppingDTO(op.getSku(),op.getPickupCode()));
         }
         return new DeviceEventDTO(order.getOrderCode(), order.getOrderId(), null,
-                new DeviceCommandDTO(DeviceEventEnum.ORDER.name(), DeviceCommandEnum.OPEN_SHIPPING.name(),
+                new DeviceCommandDTO(DeviceEventEnum.ORDER.name(), DeviceCommandEnum.SH0PING.name(),
                         order.getChipImei(), dtoList, order.getQrCode()));
     }
 }

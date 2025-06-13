@@ -9,7 +9,9 @@ import lombok.Getter;
  **/
 @Getter
 public enum DeviceCommandEnum {
-    SHOPPING("购物"),
+    OPEN_RESTOCK("打开补货仓门"),//打开补货仓门
+    OPEN_SHIPPING("打开出货仓门"),//打开出货仓门
+    SH0PING("购物"),
     PING("ping机器"),//ping机器
     GET_DEVICE_INFO("查看上报状态"),//查看上报状态
     GET_VERSION("获取版本号"),//获取版本号
