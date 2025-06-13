@@ -1,5 +1,6 @@
 package com.yunji.order.vo;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import io.swagger.annotations.ApiModelProperty;
@@ -22,6 +23,8 @@ public class AppMainPageOrderVO {
     private int orderCount;
     @ApiModelProperty("未完成订单数量")
     private int pendingOrderCount;
+    @ApiModelProperty(hidden = true)
+    @JsonIgnore
     private transient List<OrderVO> orderVOList;
     @ApiModelProperty("未完成订单 商品名称 取餐码 状态")
     private List<Map<String, Object>> orderList;

@@ -1,5 +1,6 @@
 package com.yunji.product.domain;
 
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -14,6 +15,7 @@ import lombok.Data;
 public class ProductOptionAttrDO {
     @ApiModelProperty("口味code")
     private String optionCode;
+    @TableId
     @ApiModelProperty("口味属性code")
     private String optionAttrCode;
     @ApiModelProperty("口味属性排序")

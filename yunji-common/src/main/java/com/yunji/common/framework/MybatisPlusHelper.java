@@ -52,13 +52,13 @@ public class MybatisPlusHelper {
     public static <T> String addExistsSql(Class<T> cls, SFunction<T, ?> column, Object value) {
         String tableName = SqlHelper.table(cls).getTableName();
         String rs = value instanceof String ? "'" + value + "'" : value.toString();
-        return String.format("and %s.%s=%s", tableName, getColumnName(column), rs);
+        return String.format(" and %s.%s=%s ", tableName, getColumnName(column), rs);
     }
 
     public static <X,Y> String buildExistsSql(Class<X> existsTable, SFunction<X, ?> existsColumn, Class<Y> outerTable, SFunction<Y, ?> outerColumn) {
         String existsTab = SqlHelper.table(existsTable).getTableName();
         String outerTab = SqlHelper.table(outerTable).getTableName();
-        return String.format("select 1 from %s where %s.%s=%s.%s", existsTab, existsTab, getColumnName(existsColumn), outerTab, getColumnName(outerColumn));
+        return String.format(" select 1 from %s where %s.%s=%s.%s ", existsTab, existsTab, getColumnName(existsColumn), outerTab, getColumnName(outerColumn));
     }
 
     public static String camelToSnake(String str) {
