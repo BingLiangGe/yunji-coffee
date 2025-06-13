@@ -118,7 +118,7 @@ wechat:
   credential:
     refresh: true
 device:
-  url: http://117.21.14.222:62521/device/coffee
+  url: http://cs-coofe-hard.lcllq.com:62561/device/coffee
 expire:
   ttl:
     order: 300

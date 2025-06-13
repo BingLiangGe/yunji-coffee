@@ -55,8 +55,8 @@ public class OrderPaidCommand extends AbsOrderCommand<OrderPaidCommandDTO, Boole
         try {
             orderProductDOS = OrderConvert.buildProductDOList(order, orderDetails);
             deviceEventDTO = OrderConvert.buildDeviceEventDTO(order,orderProductDOS);
-            ack = DeviceCommandEngine.executeEvent(deviceEventDTO);
             orderService.saveProductList(orderProductDOS);
+            ack = DeviceCommandEngine.executeEvent(deviceEventDTO);
         } catch (Exception e) {
             log.error("OrderPaidCommand DeviceCommandEngine executeEvent error data:{}", JsonUtil.toJsonString(deviceEventDTO), e);
         }
