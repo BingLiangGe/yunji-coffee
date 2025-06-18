@@ -25,7 +25,7 @@ import com.yunji.common.trade.entity.bo.PayBO;
 import com.yunji.common.trade.entity.bo.QrCodePayBO;
 import com.yunji.common.trade.entity.bo.ShipmentBO;
 import com.yunji.common.trade.enums.PayMode;
-import com.yunji.common.trade.factory.TradePaymentsFactory;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
 import com.yunji.common.trade.service.WechatService;
 import com.yunji.common.utils.DecimalUtils;
 import com.yunji.common.utils.JsonUtil;
@@ -144,8 +144,8 @@ public class OrderBusiness extends BaseBusiness {
                     orderDetailList.stream().map(OrderDetailDO::getProductName).collect(Collectors.joining(",")),
                     order.getOrderCode(),
                     order.getActualAmount());
-            createOrderVO.setAlipayQrcode(TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).generatePayQrCode(qrCodePayBO));
-            createOrderVO.setWechatQrcode(TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).generatePayQrCode(qrCodePayBO));
+            createOrderVO.setAlipayQrcode(ApiInterfaceFactory.getPaymentsStrategy(PayMode.ALIPAY.getCode()).generatePayQrCode(qrCodePayBO));
+            createOrderVO.setWechatQrcode(ApiInterfaceFactory.getPaymentsStrategy(PayMode.WECHAT.getCode()).generatePayQrCode(qrCodePayBO));
         }
         return createOrderVO;
     }
@@ -164,7 +164,7 @@ public class OrderBusiness extends BaseBusiness {
                 logs.info("【微信购买】用户微信OpenId:{}，交易金额{}分,订单号：{}", openId, tradeAmount, order.getOrderId());
                 List<String> productNames = orderDetails.stream().map(OrderDetailDO::getProductName).collect(Collectors.toList());
                 PayBO wechat = new PayBO(order.getOrderCode(), Joiner.on(',').join(productNames),tradeAmount,openId);
-                WechatPrePayDTO wechatPrePayDTO =TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).pay(wechat,PayMode.getPrepayClass(PayMode.WECHAT.getCode()));
+                WechatPrePayDTO wechatPrePayDTO = ApiInterfaceFactory.getPaymentsStrategy(PayMode.WECHAT.getCode()).pay(wechat,PayMode.getPrepayClass(PayMode.WECHAT.getCode()));
                 ServiceException.throwException(wechatPrePayDTO == null, "微信交易失败");
                 //OrderStateMachine.statusChange(new OrderCommandDTO(order, OrderStatusEnum.PAID));
                 GuavaEventBus.post(new SellProductNoticeEvent(SystemContext.getUser(), orderId));

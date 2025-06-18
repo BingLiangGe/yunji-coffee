@@ -81,6 +81,12 @@ public class UserLoginController extends BaseController {
         return ResponseHelper.success(business.getWechatUser());
     }
 
+    @ApiOperation("获取用户信息")
+    @GetMapping("getLoginUser")
+    public Response<MemberDO> getLoginUser(@RequestParam("memberId") Long memberId,@RequestParam("phone") String phone) {
+        return ResponseHelper.success(business.getLoginUser(memberId,phone));
+    }
+
     @ApiOperation("用户端微信登录")
     @GetMapping("getWXToken")
     public Response<JSONObject> getWechatToken(String phone) {

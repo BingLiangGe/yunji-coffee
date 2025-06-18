@@ -4,12 +4,17 @@ import com.alibaba.fastjson2.JSONObject;
 import com.yunji.base.cache.BaseCache;
 import com.yunji.base.domain.LoginStaffDO;
 import com.yunji.base.domain.LoginWechatDO;
+import com.yunji.base.dto.QrcodeLoginDTO;
 import com.yunji.base.service.MemberService;
 import com.yunji.base.service.StaffService;
 import com.yunji.common.base.BaseBusiness;
 import com.yunji.common.exception.ServiceException;
 import com.yunji.common.model.domain.MemberDO;
 import com.yunji.common.model.domain.StaffDO;
+import com.yunji.common.trade.entity.response.LoginResponse;
+import com.yunji.common.trade.enums.PayMode;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
+import com.yunji.common.utils.ConvertDataUtil;
 import com.yunji.common.utils.SecurityTools;
 import com.yunji.common.utils.StringUtils;
 import com.yunji.common.utils.bean.BeanUtils;
@@ -25,6 +30,7 @@ import org.springframework.util.Assert;
 
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static com.yunji.common.constant.Constants.HEAD_TOKEN;
@@ -179,7 +185,7 @@ public class UserLoginBusiness extends BaseBusiness {
 //            logs.info("解析获取用户: [{}]", object1);
 
             MemberDO member = memberService.selectMember(phone);
-            if(member!=null){
+            if (member != null) {
                 logs.info("[登录] 开始 : {} {} {} {}", member, wechat, openid, unionid);
                 member.setOpenid(openid);
                 memberService.updateOpenId(phone, openid);
@@ -191,11 +197,19 @@ public class UserLoginBusiness extends BaseBusiness {
                     member = registerUmsMember(wechat, keys, openid, unionid);
                 }
                 logs.info("[登录] 成功 : {}", member);
-            }else {
-                //判断Member 注册 / 登录
-                logs.info("[注册] 开始 :==================> ");
-                member = registerUmsMember(wechat, keys, openid, unionid);
-                logs.info("[注册] 成功 : {}", member);
+            } else {
+                List<MemberDO> list = memberService.selectMemberByUnionId(unionid);
+                if (!list.isEmpty()) {
+                    member.setOpenid(openid);
+                    member.setPhone(phone);
+                    member.setId(list.get(0).getId());
+                    memberService.updateMember(member);
+                }else {
+                    //判断Member 注册 / 登录
+                    logs.info("[注册] 开始 :==================> ");
+                    member = registerUmsMember(wechat, keys, openid, unionid);
+                    logs.info("[注册] 成功 : {}", member);
+                }
             }
             //判断是否能进行登录
             Assert.isTrue((member.getStatus() == 0L), StringUtils.format("您的账号已被禁止登录[{}]", member.getPhone()));
@@ -253,7 +267,6 @@ public class UserLoginBusiness extends BaseBusiness {
         logs.info("[微信登录] 参数: {}", wechat);
         //校验参数 前端通过wx.login 获取的code
         Assert.isTrue((BeanUtils.isNotNull(wechat.getCode())), "wechat code ie empty");
-
 
         //通过小程序appid+小程序appsecret+登陆code去获取session_key 和 openid
         String url = String.format(wechatAccess, staffAppid, staffSecret, wechat.getCode());
@@ -326,5 +339,32 @@ public class UserLoginBusiness extends BaseBusiness {
         String token = tokenService.createToken(LoginInfoConvert.convertLoginInfo(member));
         jsonObject.put(HEAD_TOKEN, TOKEN_PREFIX + token);
         return jsonObject;
+    }
+
+    public QrcodeLoginDTO qrcodeLogin(String code, String state) {
+        LoginResponse response = ApiInterfaceFactory.getLoginStrategy(PayMode.WECHAT.getCode()).qrcodeLogin(code, state);
+        String unionid = response.getUnionid();
+        List<MemberDO> list = memberService.selectMemberByUnionId(unionid);
+        QrcodeLoginDTO dto = new QrcodeLoginDTO();
+        if (list.isEmpty()) {
+            MemberDO memberDO = new MemberDO();
+            memberDO.setUnionid(unionid);
+            long time = System.currentTimeMillis();
+            long i = time % 6;
+            memberDO.setAvatar(StringUtils.format(avatar, i));
+            memberService.insertMember(memberDO);
+        }else if (list.size() == 1) {
+            dto.setStatus(0);
+            dto.setMemberId(list.get(0).getId());
+        }else {
+            dto.setStatus(1);
+            List<String> phoneList = ConvertDataUtil.list2FieldList(list, MemberDO::getPhone);
+            dto.setPhoneList(phoneList);
+        }
+        return dto;
+    }
+
+    public MemberDO getLoginUser(Long memberId, String phone) {
+        return memberService.selectMember(memberId,phone);
     }
 }

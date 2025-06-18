@@ -81,5 +81,8 @@ public class CacheCode
     //微信发货token
     public static final String WECHAT_CREDENTIAL_TOKEN = "wechat:credential:token:";
 
+    // 微信登录code key
+    public static final String WECHAT_LOGIN_CODE = "wechat:login:code:";
+
 }
 

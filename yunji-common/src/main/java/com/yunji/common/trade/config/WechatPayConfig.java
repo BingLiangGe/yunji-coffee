@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Assert;
 
+import javax.annotation.Resource;
 import java.io.ByteArrayInputStream;
 import java.security.*;
 import java.util.*;
@@ -47,14 +48,16 @@ public class WechatPayConfig {
     public String noticeURLRefund;
     @Value("${wechat.callback.payout:xxx}")
     public String noticeURLPayout;
+    @Value("${wechat.callback.qrcode:xxx}")
+    public String noticeUrlQrcode;
     @Value("${wechat.member.secret:xxx}")
     public String secret;
     @Value("${wechat.credential.refresh:false}")
     private boolean refresh;
-
     private static final String ALGORITHM = "SHA256withRSA";
 
-    public static RedisCache redisCache;
+    @Resource
+    public  RedisCache redisCache;
 
     public RSAAutoCertificateConfig initConfig() {
         return new RSAAutoCertificateConfig.Builder()

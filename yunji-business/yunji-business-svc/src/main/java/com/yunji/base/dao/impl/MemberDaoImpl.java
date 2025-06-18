@@ -6,8 +6,10 @@ import com.yunji.base.mapper.IMemberMapper;
 import com.yunji.common.base.BaseDaoImpl;
 import com.yunji.common.model.domain.MemberDO;
 import com.yunji.common.utils.StringUtils;
+import com.yunji.common.utils.bean.BeanUtils;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -36,5 +38,15 @@ public class MemberDaoImpl extends BaseDaoImpl<IMemberMapper, MemberDO> implemen
     @Override
     public boolean updateOpenId(String phone, String openId) {
         return lambdaUpdate().set(MemberDO::getOpenid, openId).eq(MemberDO::getPhone, phone).update();
+    }
+
+    @Override
+    public List<MemberDO> selectMemberByUnionId(String unionId) {
+        return lambdaQuery().eq(MemberDO::getUnionid, unionId).list();
+    }
+
+    @Override
+    public MemberDO selectMember(Long memberId, String phone) {
+        return lambdaQuery().eq(BeanUtils.isNotNull(memberId),MemberDO::getId, memberId).eq(BeanUtils.isNotNull(phone),MemberDO::getPhone, phone).one();
     }
 }

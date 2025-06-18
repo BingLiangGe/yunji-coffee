@@ -12,14 +12,12 @@ import com.yunji.common.enums.common.UserType;
 import com.yunji.common.exception.ServiceException;
 import com.yunji.common.model.domain.SiteDO;
 import com.yunji.common.model.dto.LoginInfo;
-import com.yunji.common.trade.context.constant.PayCode;
 import com.yunji.common.trade.entity.bo.TransferBO;
 import com.yunji.common.trade.entity.dto.ApiResponseDTO;
-import com.yunji.common.trade.factory.TradePaymentsFactory;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
 import com.yunji.common.utils.StringUtils;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.common.utils.bean.BeanUtils;
-import com.yunji.order.ali.AliPayoutRespDTO;
 import com.yunji.order.bo.GetAuditApplyBO;
 import com.yunji.order.bo.PayableBO;
 import com.yunji.order.context.builder.PayoutBuilder;
@@ -196,7 +194,7 @@ public class PayoutBusiness extends BaseBusiness {
                 .payeeSign(payable.getOpenId())
                 .transferAmount(amount)
                 .transferRemark(content).build();
-        ApiResponseDTO response = TradePaymentsFactory.getStrategy(PayMode.ALIPAY.getCode()).transfer(transferBO);
+        ApiResponseDTO response = ApiInterfaceFactory.getPaymentsStrategy(PayMode.ALIPAY.getCode()).transfer(transferBO);
         update.setPayCode(response.getApiCode());
         update.setPayTime(TimeUtils.parseDate(response.getApiTime()));
         if (response.isSuccess()) {

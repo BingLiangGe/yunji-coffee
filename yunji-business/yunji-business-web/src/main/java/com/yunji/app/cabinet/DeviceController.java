@@ -73,15 +73,15 @@ public class DeviceController {
     @PostMapping("/createCabinet")
     public Response<?> createCabinet(@RequestBody CabinetActivateDTO dto) {
         boolean b = deviceBusiness.createCabinet(dto);
-        try {
-            String imeiByQrcode = cabinetService.getImeiByQrcode(dto.getQrCode());
-            if (b)
-                DeviceCommandEngine.addCycleOnline(imeiByQrcode);
-            DeviceCommandEngine.online(imeiByQrcode);
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            log.error("createCabinet ping失败 qrcode{}", dto.getQrCode());
-        }
+//        try {
+//            String imeiByQrcode = cabinetService.getImeiByQrcode(dto.getQrCode());
+//            if (b)
+//                DeviceCommandEngine.addCycleOnline(imeiByQrcode);
+//            DeviceCommandEngine.online(imeiByQrcode);
+//            Thread.sleep(2000);
+//        } catch (InterruptedException e) {
+//            log.error("createCabinet ping失败 qrcode{}", dto.getQrCode());
+//        }
         return ResponseHelper.handle(b, "智能柜添加失败");
     }
 

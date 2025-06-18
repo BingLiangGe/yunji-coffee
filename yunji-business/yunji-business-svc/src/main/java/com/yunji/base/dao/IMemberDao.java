@@ -17,4 +17,8 @@ public interface IMemberDao extends IBaseDao<MemberDO> {
     List<String> searchTableField(MemberQueryBO param);
 
     boolean updateOpenId(String phone, String openId);
+
+    List<MemberDO> selectMemberByUnionId(String unionId);
+
+    MemberDO selectMember(Long memberId, String phone);
 }

@@ -8,6 +8,8 @@ import com.yunji.common.constant.General;
 import com.yunji.common.model.domain.CaptchaPicsDO;
 import com.yunji.common.model.enums.UploadType;
 import com.yunji.common.model.params.CaptchaPicsParam;
+import com.yunji.common.trade.enums.PayMode;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
 import com.yunji.common.utils.StringUtils;
 import com.yunji.common.utils.file.FileUploadUtils;
 import com.yunji.common.utils.file.FileUtils;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -169,6 +172,13 @@ public class CommonController extends BaseController {
     @PostMapping("/captcha/create")
     public Response<?> createCaptcha(@RequestBody @Valid CaptchaPicsDO captchaDO) {
         return ResponseHelper.success(business.createCaptcha(captchaDO), "新增成功");
+    }
+
+
+    @ApiOperation("微信网页扫码二维码")
+    @PostMapping("/wechat/qrcode")
+    public Response<?> wechatQrcodeLoginCallback() {
+        return ResponseHelper.success(ApiInterfaceFactory.getLoginStrategy(PayMode.WECHAT.getCode()).getLoginCode());
     }
 
     @ApiOperation("操作状态")

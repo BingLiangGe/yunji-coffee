@@ -10,6 +10,9 @@ import com.yunji.common.model.dto.LoginBody;
 import com.yunji.common.model.dto.LoginInfo;
 import com.yunji.common.model.dto.SmsLoginBody;
 import com.yunji.common.model.vo.RouterVo;
+import com.yunji.common.trade.entity.dto.ApiLoginCodeDTO;
+import com.yunji.common.trade.enums.PayMode;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
 import com.yunji.common.utils.SecurityUtils;
 import com.yunji.system.service.ISysMenuService;
 import com.yunji.system.service.SysLoginService;
@@ -112,4 +115,17 @@ public class SysLoginController {
     public Response<Boolean> getToken() {
         return ResponseHelper.success();
     }
+
+    @ApiOperation("获取登录信息")
+    @GetMapping("/login/getCode")
+    public Response<ApiLoginCodeDTO> getCode() {
+        return ResponseHelper.success();
+    }
+
+    @ApiOperation("获取登录参数")
+    @GetMapping("/getLoginCode")
+    public Response<Map<String,Object>> getLoginCode() {
+        return ResponseHelper.success(ApiInterfaceFactory.getLoginStrategy(PayMode.WECHAT.getCode()).getLoginCode());
+    }
+
 }

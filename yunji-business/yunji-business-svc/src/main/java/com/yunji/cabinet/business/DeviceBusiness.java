@@ -66,7 +66,7 @@ public class DeviceBusiness {
         List<CodeUrlVO> list = new ArrayList<>();
         for (int i = 0; i < nums; i++) {
             //放编码规则
-            String uuid = RandomUtils.nextCode();
+            String uuid = RandomUtils.randomString(8);
             CodeUrlVO codeUrlVO = new CodeUrlVO(URL + uuid);
             list.add(codeUrlVO);
         }

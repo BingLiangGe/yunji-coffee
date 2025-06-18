@@ -57,5 +57,13 @@ public class MemberService {
     public void updateOpenId(String phone,String openId) {
         memberDao.updateOpenId(phone,openId);
     }
+
+    public List<MemberDO> selectMemberByUnionId(String unionId) {
+        return memberDao.selectMemberByUnionId(unionId);
+    }
+
+    public MemberDO selectMember(Long memberId, String phone) {
+        return memberDao.selectMember(memberId,phone);
+    }
 }
 

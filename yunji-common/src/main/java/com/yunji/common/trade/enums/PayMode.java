@@ -2,6 +2,7 @@ package com.yunji.common.trade.enums;
 
 import com.yunji.common.exception.ServiceException;
 import com.yunji.common.trade.entity.dto.WechatPrePayDTO;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
 import com.yunji.common.utils.bean.BeanUtils;
 import lombok.Getter;
 import org.apache.poi.ss.formula.functions.T;
@@ -24,8 +25,8 @@ import java.util.Objects;
 public enum PayMode {
     NOT_EXISTS(-1, "无","", Class.class),
     PURSE(0, "余额支付","",Class.class),
-    WECHAT(1, "微信支付","WechatPaymentService", WechatPrePayDTO.class),
-    ALIPAY(2, "阿里支付","AlipayPaymentService", Class.class);
+    WECHAT(1, "微信支付", ApiInterfaceFactory.WECHAT, WechatPrePayDTO.class),
+    ALIPAY(2, "阿里支付",ApiInterfaceFactory.ALIPAY, Class.class);
     private final Integer code;
     private final String text;
     private final String service;

@@ -4,6 +4,9 @@ import com.yunji.base.bo.MemberQueryBO;
 import com.yunji.base.service.MemberService;
 import com.yunji.common.base.BaseBusiness;
 import com.yunji.common.model.domain.MemberDO;
+import com.yunji.common.trade.entity.response.LoginResponse;
+import com.yunji.common.trade.enums.PayMode;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
 import com.yunji.common.utils.bean.BeanUtils;
 import com.yunji.system.context.SystemContext;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,4 +72,5 @@ public class MemberBusiness extends BaseBusiness {
                 .phone(phone).searchFiled("phone").build());
         return BeanUtils.isNotNull(response) ? response : new ArrayList<>();
     }
+
 }

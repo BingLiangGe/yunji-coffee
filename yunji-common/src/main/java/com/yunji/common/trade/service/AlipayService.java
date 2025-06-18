@@ -26,7 +26,7 @@ import com.yunji.common.trade.config.AlibabaPayConfig;
 import com.yunji.common.trade.entity.dto.AlipayTransferCallbackInfoDTO;
 import com.yunji.common.trade.entity.dto.ApiResponseDTO;
 import com.yunji.common.trade.entity.request.ApiCallbackRequest;
-import com.yunji.common.trade.factory.TradePaymentsFactory;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
 import com.yunji.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +36,7 @@ import java.io.IOException;
 import java.util.Map;
 
 @Slf4j
-@Service(TradePaymentsFactory.ALIPAY)
+@Service(ApiInterfaceFactory.ALIPAY)
 public class AlipayService implements IPaymentEngine {
 
     private static AlibabaPayConfig config;

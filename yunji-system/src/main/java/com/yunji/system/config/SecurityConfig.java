@@ -121,7 +121,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                     .antMatchers("/swagger-ui.html", "/swagger-resources/**", "/webjars/**", "/*/api-docs", "/druid/**").permitAll()
                     .antMatchers("/captcha/get", "/captcha/check", "/sms/send", "/smsLogin","/getToken","/callback/**").permitAll()
                     // 除上面外的所有请求全部需要鉴权认证
-                    .antMatchers("/gateway/**/**").permitAll()
+                    .antMatchers("/gateway/**/**","getLoginCode").permitAll()
                     //TODO 先放行
                     .anyRequest().authenticated()
                     .and()

@@ -1,5 +1,6 @@
 package com.yunji.common.trade.service;
 
+import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.Lists;
 import com.google.gson.Gson;
@@ -23,9 +24,10 @@ import com.yunji.common.trade.entity.bo.*;
 import com.yunji.common.trade.entity.dto.*;
 import com.yunji.common.trade.entity.request.ApiCallbackRequest;
 import com.yunji.common.trade.entity.request.WechatTransferRequest;
+import com.yunji.common.trade.entity.response.LoginResponse;
 import com.yunji.common.trade.entity.response.WechatTransferEntity;
 import com.yunji.common.trade.entity.request.WechatTransferInfo;
-import com.yunji.common.trade.factory.TradePaymentsFactory;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
 import com.yunji.common.utils.JsonUtil;
 import com.yunji.common.utils.RandomUtils;
 
@@ -41,13 +43,15 @@ import org.springframework.util.Assert;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
-import static com.yunji.common.trade.context.constant.PayCode.WECHAT_ORDER_LOGISTICS;
+import static com.yunji.common.constant.CacheCode.WECHAT_LOGIN_CODE;
+import static com.yunji.common.trade.context.constant.PayCode.*;
 
 
 @Slf4j
-@Service(TradePaymentsFactory.WECHAT)
-public class WechatService implements IPaymentEngine {
+@Service(ApiInterfaceFactory.WECHAT)
+public class WechatService implements IPaymentEngine ,ILoginEngine{
 
     private static WechatPayConfig config;
 
@@ -239,6 +243,34 @@ public class WechatService implements IPaymentEngine {
         } catch (Exception e) {
             log.error("微信发货失败");
         }
+    }
+
+    /*-----------------------------------------------登录---------------------------------------------------*/
+
+    @Override
+    public Map<String,Object> getLoginCode() {
+        // 生成唯一状态码
+        String state = UUID.randomUUID().toString().replace("-", "");
+        // 构建二维码URL
+        String url = StringUtils.format(WECHAT_QRCODE_CODE,config.appid,config.noticeUrlQrcode,state);
+        // 保存状态到Redis (有效期5分钟)
+        config.redisCache.set(WECHAT_LOGIN_CODE+state,"login",5, TimeUnit.MINUTES);
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("state",state);
+        map.put("qrcodeUrl",url);
+        return map;
+    }
+
+    @Override
+    public LoginResponse qrcodeLogin(String code, String state) {
+        log.info("WechatService qrcodeLogin code：{}，state：{}", code, state);
+        ServiceException.throwException(!config.redisCache.hasKey(WECHAT_LOGIN_CODE+state),"登录code已过期,请重新获取二维码");
+        String url = StringUtils.format(WECHAT_QRCODE_ACCESS_TOKEN,config.appid,config.secret,code,state);
+        String response = HttpUtil.get(url);
+        log.info("WechatService qrcodeLogin response:{}", JsonUtil.toJsonString(response));
+        LoginResponse param = JsonUtil.readValue(response, LoginResponse.class);
+        log.info("WechatService qrcodeLogin param:{}", JsonUtil.toJsonString(param));
+        return param;
     }
 
 //        老版本微信转账

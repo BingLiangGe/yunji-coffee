@@ -4,7 +4,7 @@ import com.yunji.common.model.dto.LoginInfo;
 import com.yunji.common.trade.entity.bo.RefundBO;
 import com.yunji.common.trade.entity.dto.ApiResponseDTO;
 import com.yunji.common.trade.enums.PayMode;
-import com.yunji.common.trade.factory.TradePaymentsFactory;
+import com.yunji.common.trade.factory.ApiInterfaceFactory;
 import com.yunji.common.utils.TimeUtils;
 import com.yunji.order.command.retund.AbsRefundCommand;
 import com.yunji.order.domain.OrderDO;
@@ -25,7 +25,7 @@ public class RefundPassCommand extends AbsRefundCommand<RefundPassCommandDTO, Bo
     public Boolean execute(RefundPassCommandDTO cmd) {
         RefundDO refundDO = cmd.getRefundDO();
         OrderDO order = orderService.getOrderById(refundDO.getOrderId());
-        ApiResponseDTO response = TradePaymentsFactory.getStrategy(PayMode.WECHAT.getCode()).refund(
+        ApiResponseDTO response = ApiInterfaceFactory.getPaymentsStrategy(PayMode.WECHAT.getCode()).refund(
                 RefundBO.builder()
                         .refundNo(refundDO.getRefundCode())
                         .tradeNo(order.getOrderCode())

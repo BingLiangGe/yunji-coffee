@@ -334,14 +334,14 @@ public class CabinetOperateBusiness extends BaseBusiness {
             Assert.isTrue(maintainService.create(maintainDO), "新增失败");
         }
 
-        DeviceEventDTO eventDTO = new DeviceEventDTO(maintainDO.getMaintainCode(), maintainDO.getMaintainId(), null,
-                new DeviceCommandDTO(DeviceEventEnum.STAFF_RESTOCK.name(), DeviceCommandEnum.OPEN_RESTOCK.name(), cabinet.getChipImei()));
-
-        if (cabinet.getTypeCode().equals(ContainerTypeEnum.COFFEE.getTypeCode())){
-            DeviceCommandEngine.addEvent(eventDTO);
-        }else {
-            DeviceCommandEngine.executeEvent(eventDTO);
-        }
+//        DeviceEventDTO eventDTO = new DeviceEventDTO(maintainDO.getMaintainCode(), maintainDO.getMaintainId(), null,
+//                new DeviceCommandDTO(DeviceEventEnum.STAFF_RESTOCK.name(), DeviceCommandEnum.OPEN_RESTOCK.name(), cabinet.getChipImei()));
+//
+//        if (cabinet.getTypeCode().equals(ContainerTypeEnum.COFFEE.getTypeCode())){
+//            DeviceCommandEngine.addEvent(eventDTO);
+//        }else {
+//            DeviceCommandEngine.executeEvent(eventDTO);
+//        }
 
         return maintainDO.getMaintainCode();
     }

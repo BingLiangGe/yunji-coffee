@@ -56,6 +56,12 @@ public final class PayCode {
     /**
      * ------------------------------------------ 微信用户地址 ------------------------------------------
      */
+
+    // 微信获取二维码地址
+    public static final String WECHAT_QRCODE_CODE = "https://open.weixin.qq.com/connect/qrconnect?appid={}&redirect_uri={}&response_type=code&scope=snsapi_login&state={}#wechat_redirect";
+    // 获取微信登录access_token地址
+    public static final String WECHAT_QRCODE_ACCESS_TOKEN = "https://api.weixin.qq.com/sns/oauth2/access_token?appid={}&secret={}&code={}&grant_type=authorization_code";
+
     // 微信授权地址
     public static final String WECHAT_ACCESS_TOKEN = "https://api.weixin.qq.com/cgi-bin/stable_token";
 
