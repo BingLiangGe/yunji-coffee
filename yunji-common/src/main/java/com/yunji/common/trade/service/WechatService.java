@@ -65,7 +65,7 @@ public class WechatService implements IPaymentEngine ,ILoginEngine{
 
     private static final String TRANSFER_SCENE_ID = "1005";
 
-    private static final String OCCUPATION = "岗位名称";
+    private static final String OCCUPATION = "岗位类型";
 
     private static final String REMUNERATION = "报酬说明";
 
@@ -77,25 +77,30 @@ public class WechatService implements IPaymentEngine ,ILoginEngine{
         request.setMchid(PayCode.MCH_ID);
         request.setOutTradeNo(payBO.getTradeNo());
         request.setNotifyUrl(config.noticeURLPayable);
+        request.setDescription(payBO.getProductName());
         com.wechat.pay.java.service.payments.jsapi.model.Amount amount = new com.wechat.pay.java.service.payments.jsapi.model.Amount();
         amount.setTotal(payBO.getAmount().multiply(BigDecimal.TEN).multiply(BigDecimal.TEN).intValue());
         Payer payer = new Payer();
         payer.setOpenid(payBO.getUserSign());
+        request.setAmount(amount);
+        request.setPayer(payer);
         PrepayResponse response = null;
         WechatPrePayDTO dto = new WechatPrePayDTO();
         try {
             response = service.prepay(request);
-            log.info("WechatPaymentService Pay PrepayResponse：{}", JsonUtil.toJsonString(response));
             String prepayId = response.getPrepayId();
+            String packageStr = "prepay_id=" + prepayId;
             String timestamp = System.currentTimeMillis() + "";
             String nonce = RandomUtils.randomString(32);
-            String ciphertext = config.buildSign(timestamp, nonce, prepayId);
+            String ciphertext = config.buildSign(timestamp, nonce, packageStr);
             dto.setAppId(config.appid);
             dto.setTimestamp(timestamp);
+            dto.setPackageStr(packageStr);
             dto.setNonceStr(nonce);
+            dto.setMchId(MCH_ID);
             dto.setPrepayId(prepayId);
             dto.setSignType(RSA);
-            dto.setPaySign(ciphertext);
+            dto.setSign(ciphertext);
         } catch (Exception e) {
             throw new ServiceException(e.getMessage());
         }
@@ -230,7 +235,6 @@ public class WechatService implements IPaymentEngine ,ILoginEngine{
             param.put("shipping_list", list);
             param.put("upload_time", TimeUtils.zoneDate());
             log.info("【微信物流】微信参数信息：{}", param);
-            String params = JSONObject.toJSONString(param);
             String resp = HttpUtils.json(url, JSONObject.toJSONString(param));
             JSONObject result = JSONObject.parseObject(resp);
             Long code = BeanUtils.getLong(result.getInteger("errcode"), 999999999L);
@@ -252,7 +256,7 @@ public class WechatService implements IPaymentEngine ,ILoginEngine{
         // 生成唯一状态码
         String state = UUID.randomUUID().toString().replace("-", "");
         // 构建二维码URL
-        String url = StringUtils.format(WECHAT_QRCODE_CODE,config.appid,config.noticeUrlQrcode,state);
+        String url = StringUtils.format(WECHAT_QRCODE_CODE,config.webAppId,config.noticeUrlQrcode,state);
         // 保存状态到Redis (有效期5分钟)
         config.redisCache.set(WECHAT_LOGIN_CODE+state,"login",5, TimeUnit.MINUTES);
         HashMap<String, Object> map = new HashMap<>();
@@ -265,7 +269,7 @@ public class WechatService implements IPaymentEngine ,ILoginEngine{
     public LoginResponse qrcodeLogin(String code, String state) {
         log.info("WechatService qrcodeLogin code：{}，state：{}", code, state);
         ServiceException.throwException(!config.redisCache.hasKey(WECHAT_LOGIN_CODE+state),"登录code已过期,请重新获取二维码");
-        String url = StringUtils.format(WECHAT_QRCODE_ACCESS_TOKEN,config.appid,config.secret,code,state);
+        String url = StringUtils.format(WECHAT_QRCODE_ACCESS_TOKEN,config.webAppId,config.webSecret,code,state);
         String response = HttpUtil.get(url);
         log.info("WechatService qrcodeLogin response:{}", JsonUtil.toJsonString(response));
         LoginResponse param = JsonUtil.readValue(response, LoginResponse.class);

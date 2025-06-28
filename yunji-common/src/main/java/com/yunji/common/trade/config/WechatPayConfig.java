@@ -38,6 +38,10 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 @Component
 public class WechatPayConfig {
 
+    @Value("${wechat.web.appid}")
+    public String webAppId;
+    @Value("${wechat.web.secret}")
+    public String webSecret;
     @Value("${wechat.member.appid:wxed1a97fef55297a3}")
     public String appid;
     @Value("${wechat.callback.payable:xxx}")

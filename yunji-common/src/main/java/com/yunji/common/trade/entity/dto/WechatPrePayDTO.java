@@ -24,5 +24,6 @@ public class WechatPrePayDTO  {
     private String appId;
     private String signType;
     private String paySign;
+    private String sign;
     private String timestamp;
 }
