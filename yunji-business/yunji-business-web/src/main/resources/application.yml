@@ -92,10 +92,7 @@ aliyun:
     secretAccessKey: uJPFm25A9TWlY70ygyaRtfghoF5x0
     bucketName: zhinenggui1
   sms:
-    accessKeyId: ${ALIYUN_ACCESS_KEY_ID}
-    accessKeySecret: ${ALIYUN_ACCESS_KEY_SECRET}
-    templateCode: SMS_270285064
-    signName: 零零柒智能柜
+
 documents:
   list:
     - alies: application-coupon
